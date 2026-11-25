@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Write and manage Meri Marzi blog posts.">
+    <title>Write a post · Meri Marzi</title>
+    <link rel="icon" type="image/png" href="src/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="src/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="src/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="src/favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="MeriMarzi" />
+    <link rel="manifest" href="src/favicon/site.webmanifest" />
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f2e6cc;
+            color: #28221c;
+            font: 17px Georgia, serif;
+            background-image: radial-gradient(#86734925 .65px, transparent .65px);
+            background-size: 5px 5px
+        }
+
+        a {
+            color: #8f231e;
+            text-underline-offset: 4px
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 2px solid #8f231e;
+            outline-offset: 3px
+        }
+
+        .shell {
+            width: 100%;
+            padding: 30px clamp(16px, 2vw, 32px)
+        }
+
+        .window {
+            max-width: 900px;
+            margin: 0 auto
+        }
+
+        .bar,
+        nav,
+        .heading,
+        footer,
+        .status {
+            font: 700 12px 'Courier New', monospace;
+            letter-spacing: .08em
+        }
+
+        .bar {
+            display: flex;
+            justify-content: space-between;
+            border-block: 1px solid;
+            padding: 10px 0
+        }
+
+        header {
+            text-align: center;
+            padding: 12px 0 22px
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+            color: #a82b23;
+            font-size: clamp(42px, 9vw, 82px);
+            letter-spacing: -.075em;
+            line-height: .97
+        }
+
+        header p {
+            margin: 0;
+            font-style: italic
+        }
+
+        nav {
+            border-block: 3px double #4a3527;
+            padding: 12px;
+            text-align: center;
+            text-transform: uppercase
+        }
+
+        .editor {
+            max-width: 760px;
+            margin: 24px auto 0;
+            padding: 20px;
+            border: 1px solid #a58d73;
+            background: #fff8e9
+        }
+
+        .heading {
+            margin: 0 0 12px;
+            text-transform: uppercase
+        }
+
+        .note,
+        .status {
+            line-height: 1.5
+        }
+
+        .status {
+            min-height: 1.5em
+        }
+
+        .post-form {
+            display: grid;
+            gap: 12px
+        }
+
+        .post-form label {
+            display: grid;
+            gap: 5px;
+            font: 700 12px 'Courier New', monospace;
+            letter-spacing: .04em;
+            text-transform: uppercase
+        }
+
+        .post-form input,
+        .post-form select,
+        .post-form textarea {
+            width: 100%;
+            border: 1px solid #76614d;
+            border-radius: 0;
+            padding: 10px;
+            background: #fffdf7;
+            color: #28221c;
+            font: 16px Georgia, serif
+        }
+
+        .post-form textarea {
+            min-height: 110px;
+            resize: vertical
+        }
+
+        button {
+            border: 1px solid #4a3527;
+            padding: 10px 16px;
+            background: #a82b23;
+            color: #fff3d8;
+            font: 700 12px 'Courier New', monospace;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            cursor: pointer
+        }
+
+        .post-form button {
+            justify-self: start
+        }
+
+        .managed-posts {
+            margin-top: 24px;
+            border-top: 1px solid #a58d73;
+            padding-top: 16px
+        }
+
+        .managed-posts ul {
+            padding-left: 20px
+        }
+
+        .managed-posts li {
+            margin: 10px 0
+        }
+
+        .delete-post {
+            margin-left: 10px;
+            background: transparent;
+            color: #8f231e
+        }
+
+        footer {
+            padding: 16px 0;
+            margin-top: 20px;
+            text-align: center;
+            border-top: 3px double
+        }
+
+        @media(max-width:650px) {
+            .shell {
+                padding: 16px
+            }
+
+            .editor {
+                padding: 16px
+            }
+
+            .bar {
+                font-size: 10px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell">
+        <div class="window">
+            <div class="bar"><span>मेरी मर्ज़ी</span><span>POST EDITOR</span></div>
+            <header>
+                <h1>Write a post</h1>
+                <p>Draft and manage stories for Meri Marzi.</p>
+            </header>
+            <nav aria-label="Admin navigation"><a href="index.html">← Back to the blog</a></nav>
+            <main class="editor">
+                <section id="login-panel"><h2 class="heading">Admin login</h2><form id="login-form" class="post-form"><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button type="submit">Sign in</button></form><p id="login-status" class="status" role="status" aria-live="polite"></p></section>
+                <div id="editor-panel" hidden><button type="button" id="logout-button">Sign out</button><h2 class="heading">New story</h2>
+                <p class="note">Stories are securely stored in the MySQL database.</p>
+                <p class="status" id="admin-status" role="status" aria-live="polite"></p>
+                <form class="post-form" id="post-form">
+                    <label>Title
+                        <input name="title" maxlength="120" required>
+                    </label>
+                    <label>Category
+                        <select name="category">
+                            <option>EARLY WEB</option>
+                            <option>PIXEL ART</option>
+                            <option>NOTEBOOK</option>
+                            <option>PERSONAL</option>
+                        </select>
+                    </label>
+                    <label>Short introduction
+                        <textarea name="excerpt" maxlength="400" required></textarea>
+                    </label>
+                    <label>Full story
+                        <textarea name="body" required></textarea>
+                    </label>
+                    <button type="submit">Publish story</button>
+                </form>
+                <section class="managed-posts" aria-labelledby="managed-heading">
+                    <h2 class="heading" id="managed-heading">Your published stories</h2>
+                    <ul id="managed-posts"></ul>
+                </section>
+                </div>
+            </main>
+            <footer>Meri Marzi · <a href="index.html">View blog</a></footer>
+        </div>
+    </div>
+    <script type="module">
+        import { authStatus, login, logout, createPost, deletePost, makeText, readPosts } from './src/posts.js';
+
+        const postForm = document.querySelector('#post-form');
+        const managedPosts = document.querySelector('#managed-posts');
+        const status = document.querySelector('#admin-status');
+        const loginPanel = document.querySelector('#login-panel');
+        const loginStatus = document.querySelector('#login-status');
+        const editorPanel = document.querySelector('#editor-panel');
+        function showEditor(yes) { loginPanel.hidden = yes; editorPanel.hidden = !yes; }
+        document.querySelector('#login-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            try { await login(new FormData(event.currentTarget).get('password')); event.currentTarget.reset(); loginStatus.textContent = ''; showEditor(true); await loadPosts(); status.textContent = ''; }
+            catch (error) { loginStatus.textContent = error.message; }
+        });
+        document.querySelector('#logout-button').addEventListener('click', async () => {
+            try { await logout(); showEditor(false); storageReady = false; posts = []; loginStatus.textContent = 'Signed out.'; status.textContent = ''; } catch (error) { status.textContent = error.message; }
+        });
+        let posts = [];
+        let storageReady = false;
+
+        const renderPosts = () => {
+            managedPosts.replaceChildren();
+            if (!posts.length) {
+                managedPosts.append(makeText('li', 'No stories published yet.'));
+                return;
+            }
+
+            posts.forEach((post) => {
+                const item = makeText('li', post.title);
+                const removeButton = makeText('button', 'Delete');
+                removeButton.type = 'button';
+                removeButton.className = 'delete-post';
+                removeButton.dataset.postId = post.id;
+                removeButton.setAttribute('aria-label', `Delete ${post.title}`);
+                item.append(removeButton);
+                managedPosts.append(item);
+            });
+        };
+
+        const loadPosts = async () => {
+          try {
+            posts = await readPosts();
+            storageReady = true;
+            renderPosts();
+          } catch (error) {
+            status.textContent = `Could not load saved stories: ${error.message}`;
+          }
+        };
+
+        authStatus().then(result => { showEditor(result.authenticated); if (result.authenticated) loadPosts(); }).catch(error => { loginStatus.textContent = error.message; });
+
+        postForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!storageReady) {
+                status.textContent = 'Stories could not be loaded. Start the website server before publishing.';
+                return;
+            }
+
+            const values = new FormData(postForm);
+            const post = {
+                title: String(values.get('title')).trim(),
+                category: String(values.get('category')),
+                excerpt: String(values.get('excerpt')).trim(),
+                body: String(values.get('body')).trim()
+            };
+
+            if (!post.title || !post.excerpt || !post.body) {
+                status.textContent = 'Add a title, short introduction, and full story before publishing.';
+                return;
+            }
+
+            try {
+                const result = await createPost(post);
+                posts = result.posts;
+                renderPosts();
+                postForm.reset();
+                status.textContent = 'Story published and saved to database.';
+            } catch (error) {
+                status.textContent = `Could not save your story: ${error.message}`;
+            }
+        });
+
+        managedPosts.addEventListener('click', async (event) => {
+            const button = event.target.closest('button[data-post-id]');
+            if (!button || !storageReady) return;
+
+            try {
+                const result = await deletePost(button.dataset.postId);
+                posts = result.posts;
+                renderPosts();
+                status.textContent = 'Story deleted.';
+            } catch (error) {
+                status.textContent = `Could not delete the story: ${error.message}`;
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,311 @@
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description"
+        content="A personal weblog about the early web, pixel art, and the things we used to make online.">
+    <title>Meri Marzi</title>
+    <link rel="icon" type="image/png" href="src/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="src/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="src/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="src/favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="MeriMarzi" />
+    <link rel="manifest" href="src/favicon/site.webmanifest" />
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f2e6cc;
+            color: #28221c;
+            font: 17px Georgia, serif;
+            background-image: radial-gradient(#86734925 .65px, transparent .65px);
+            background-size: 5px 5px;
+        }
+
+        a {
+            color: #8f231e;
+            text-underline-offset: 4px
+        }
+
+        a:focus-visible,
+        summary:focus-visible {
+            outline: 2px solid #8f231e;
+            outline-offset: 4px
+        }
+
+        .shell {
+            width: 100%;
+            padding: 30px clamp(16px, 2vw, 32px)
+        }
+
+        .bar,
+        nav,
+        small,
+        summary,
+        .heading,
+        footer,
+        .status,
+        figcaption {
+            font: 700 12px 'Courier New', monospace;
+            letter-spacing: .08em
+        }
+
+        .bar {
+            display: flex;
+            justify-content: space-between;
+            border-block: 1px solid;
+            padding: 10px 0
+        }
+
+        .hero {
+            text-align: center;
+            padding: 12px 0 22px
+        }
+
+        .hero h1 {
+            font-size: clamp(53px, 13vw, 150px);
+            letter-spacing: -.085em;
+            line-height: .97;
+            color: #a82b23;
+            margin: 0 0 10px
+        }
+
+        .hero p {
+            margin: 0;
+            font-style: italic
+        }
+
+        nav {
+            display: flex;
+            gap: 26px;
+            justify-content: center;
+            border-block: 3px double #4a3527;
+            padding: 12px;
+            text-transform: uppercase
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(200px, clamp(240px, 24vw, 380px));
+            gap: 28px;
+            margin-top: 24px
+        }
+
+        .heading {
+            margin: 0 0 12px;
+            text-transform: uppercase
+        }
+
+        main>.heading {
+            border-bottom: 1px solid;
+            padding-bottom: 8px
+        }
+
+        article {
+            padding: 17px 0;
+            border-bottom: 1px solid #a58d73;
+            scroll-margin-top: 14px
+        }
+
+        article:first-of-type {
+            padding-top: 4px
+        }
+
+        article h2 {
+            font-size: clamp(24px, 4vw, 42px);
+            line-height: 1.03;
+            letter-spacing: -.045em;
+            margin: 6px 0 9px
+        }
+
+        article p,
+        aside p {
+            line-height: 1.55;
+            margin: 8px 0 12px
+        }
+
+        small {
+            color: #812821
+        }
+
+        summary {
+            color: #8f231e;
+            text-decoration: underline;
+            cursor: pointer
+        }
+
+        aside {
+            border-left: 1px solid #a58d73;
+            padding-left: 22px
+        }
+
+        aside section {
+            margin-bottom: 24px
+        }
+
+        aside .heading {
+            background: #a82b23;
+            color: #fff3d8;
+            padding: 8px
+        }
+
+        aside ul {
+            padding-left: 19px;
+            line-height: 1.55
+        }
+
+        aside li {
+            margin-bottom: 7px
+        }
+
+        figure {
+            margin: 0 0 18px
+        }
+
+        figure img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 2.05;
+            max-height: 580px;
+            object-fit: cover;
+            object-position: center 46%;
+            border: 1px solid #614439
+        }
+
+        figcaption {
+            font-size: 10px;
+            padding-top: 5px
+        }
+
+        footer {
+            padding: 16px 0;
+            margin-top: 20px;
+            text-align: center;
+            border-top: 3px double
+        }
+
+        @media(max-width:650px) {
+            .shell {
+                padding: 16px
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 20px
+            }
+
+            aside {
+                border-left: 0;
+                padding-left: 0
+            }
+
+            nav {
+                gap: 17px
+            }
+
+            .bar {
+                font-size: 10px
+            }
+        }
+    </style>
+    <style type="text/css" id="mytempCss">
+        ._8mqQwQ {
+            display: none;
+        }
+
+        ._1TWLMK.icF5zO {
+            opacity: 0.01;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell">
+        <div class="window">
+            <div class="bar"><span>मेरी मर्ज़ी</span><span>NOVEMBER 2026</span></div>
+            <header class="hero">
+                <h1>Meri Marzi</h1>
+                <p class="mono">Internet, pixel art aur apni pasand ki baatein.</p>
+            </header>
+            <nav aria-label="Main navigation">
+                <a href="./">⌂ Home</a>
+                <a href="#archive">Archive</a>
+                <a href="#about">About</a>
+                <a href="admin.html">Write</a>
+            </nav>
+            <div class="grid">
+                <main>
+                    <figure><img src="src/misc/early-web.webp"
+                            alt="A beige CRT computer and keyboard on a sunlit wooden desk"></figure>
+                    <h2 class="heading">Latest stories</h2>
+                    <p id="posts-status" role="status" aria-live="polite" hidden></p>
+                    <div id="published-posts"></div>
+                </main>
+                <aside>
+                    <section id="about">
+                        <h2 class="heading">About this blog</h2>
+                        <p>Notes on the old web, pixel art, and making things for the internet.</p>
+                    </section>
+                    <section id="archive">
+                        <h2 class="heading">Post archive</h2>
+                        <ul id="published-archive"></ul>
+                    </section>
+                </aside>
+            </div>
+            <footer>Meri Marzi · <a href="#">Back to top ↑</a></footer>
+        </div>
+    </div>
+
+    <script type="module">
+        import { makeText, readPosts } from './src/posts.js';
+
+        const postContainer = document.querySelector('#published-posts');
+        const archiveContainer = document.querySelector('#published-archive');
+        const status = document.querySelector('#posts-status');
+
+        const renderPosts = async () => {
+            try {
+                const posts = await readPosts();
+                posts.forEach((post) => {
+                    const article = document.createElement('article');
+                    article.id = `post-${post.id}`;
+                    if (post.image) {
+                        const figure = document.createElement('figure');
+                        const image = document.createElement('img');
+                        image.src = post.image;
+                        image.alt = post.imageAlt || '';
+                        //figure.append(image);
+                        article.append(figure);
+                    }
+                    article.append(
+                        makeText('small', `${post.date} / ${post.category}`),
+                        makeText('h2', post.title),
+                        makeText('p', post.excerpt)
+                    );
+
+                    const details = document.createElement('details');
+                    details.append(makeText('summary', 'Read the entry'), makeText('p', post.body));
+                    article.append(details);
+                    postContainer.append(article);
+
+                    const listItem = document.createElement('li');
+                    const archiveLink = makeText('a', post.title);
+                    archiveLink.href = `#post-${post.id}`;
+                    listItem.append(archiveLink);
+                    archiveContainer.append(listItem);
+                });
+            } catch (error) {
+                status.hidden = false;
+                status.textContent = `Could not load published stories: ${error.message}`;
+            }
+        };
+
+        renderPosts();
+    </script>
+</body>
+
+</html>
