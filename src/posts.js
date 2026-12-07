@@ -26,6 +26,10 @@ export async function readPosts() {
     return result.posts;
 }
 
+export async function readPostSummaries() {
+    return (await request('/api/posts?view=summary')).posts;
+}
+
 export async function createPost(post) {
     return request('/api/posts', {
         method: 'POST',
@@ -44,5 +48,12 @@ export function makeText(tag, text) {
 }
 
 export async function authStatus() { return request('/api/auth/status'); }
-export async function login(password) { return request('/api/auth/login', {method: 'POST', body: JSON.stringify({password})}); }
+export async function login(email, password) { return request('/api/auth/login', {method: 'POST', body: JSON.stringify({email, password})}); }
 export async function logout() { return request('/api/auth/logout', {method: 'POST'}); }
+
+export async function readPost(id) { return (await request(`/api/posts/${encodeURIComponent(id)}`)).post; }
+export async function updatePost(id, post) { return request(`/api/posts/${encodeURIComponent(id)}`, {method:'PUT', body:JSON.stringify(post)}); }
+export async function readMedia() { return (await request('/api/media')).media; }
+
+export function postUrl(post) { return `/post/${encodeURIComponent(post.slug)}`; }
+export async function readPostBySlug(slug) { return (await request(`/api/posts/slug/${encodeURIComponent(slug)}`)).post; }
