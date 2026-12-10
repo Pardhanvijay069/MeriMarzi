@@ -135,7 +135,11 @@ vercel_path.write_text(vercel_path.read_text(encoding='utf-8').replace('https://
 with zipfile.ZipFile(stage / 'cpanel-home.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     for file in sorted(home.rglob('*')):
         if file.is_file() and file.name != 'secrets.php':
-            archive.write(file, file.relative_to(home).as_posix())
+            member = zipfile.ZipInfo(file.relative_to(home).as_posix())
+            member.create_system = 3
+            member.external_attr = 0o100644 << 16
+            member.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(member, file.read_bytes())
 print('Prepared isolated cPanel package and static Vercel frontend. No credentials included.')
 print('PHP files:', len(list(home.rglob('*.php'))))
 print('Public PHP entrypoints:', len(list((home / 'public_html').rglob('*.php'))))
