@@ -1,0 +1,39 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://gkdreamz.com/merimarzi-api/api/:path*"
+    },
+    {
+      "source": "/post/:slug",
+      "destination": "https://gkdreamz.com/merimarzi-api/post/:slug"
+    },
+    {
+      "source": "/post.html",
+      "destination": "https://gkdreamz.com/merimarzi-api/post.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}

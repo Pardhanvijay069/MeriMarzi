@@ -1,0 +1,6 @@
+# Generated deployment artifacts and environment secrets.
+.deployment/out/
+**/config.local.php
+**/secrets.php
+.env
+.env.*
