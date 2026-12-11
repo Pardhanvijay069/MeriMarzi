@@ -30,7 +30,21 @@ Outputs are ignored by Git under `.deployment/out/`: a cPanel home archive, a st
 
 Extract the archive into the cPanel account home, after confirming that the two new MeriMarzi paths do not contain unrelated files. Create `merimarzi_service/merimarzi_private/secrets.php` privately on the same host, returning an array with `db_user`, `db_pass`, `auth_db_user`, and `auth_db_pass`. Never upload that file to Vercel or commit it. The generated config selects localhost MySQL, HTTPS production origin, and secure cookies.
 
-Create separate local web and authentication database users. Apply the generated `routine-grants.sql` with an account authorized to grant EXECUTE on individual procedures. Do not substitute ALL PRIVILEGES or schema-wide EXECUTE: authentication/session issuance and trusted-worker procedures must remain unavailable to the web principal. Shared cPanel phpMyAdmin sessions may reject these grants with error 1370; in that case the hosting administrator must apply the script. Creating database users alone does not finish database setup.
+Create separate local web and authentication database users. Apply the generated `routine-grants.sql` with an account authorized to grant EXECUTE on individual procedures. Do not substitute ALL PRIVILEGES or schema-wide EXECUTE: authentication/session issuance and trusted-worker procedures must remain unavailable to the web principal. Shared cPanel phpMyAdmin sessions may reject these grants with error 1370; in that case use the isolated gateway option below, or ask the hosting administrator to apply the scoped grants. Creating database users alone does not finish database setup.
+
+## Procedure gateway option for shared cPanel
+
+When cPanel supports database-level EXECUTE but not individual procedure grants, create two **new, empty databases** dedicated to MeriMarzi procedure wrappers. Keep the core database and its tables unchanged. Add `--web-database CPANEL_WEB_GATEWAY --auth-database CPANEL_AUTH_GATEWAY` to the builder command. All three database names and both application users must be distinct.
+
+Review the generated `procedure-gateways.sql` and run it as a stable, authorized database owner after creating the empty gateways through cPanel. It sets the new schemas to `utf8mb4_unicode_ci` and creates 13 web and 5 authentication wrappers with fixed, fully qualified calls into the core schema. It contains no DROP, table writes, dynamic SQL, or user credentials. Do not rerun over existing routines; inspect definitions before any replacement.
+
+Check `CURRENT_USER()` and the resulting `information_schema.ROUTINES.DEFINER`. A temporary cPanel session account is not a suitable durable definer. The stable definer must retain EXECUTE on the referenced core procedures. Do not publish until this ownership and actual calls are verified.
+
+In cPanel assign the web user **only EXECUTE on the web gateway** and the authentication user **only EXECUTE on the authentication gateway**. Grant neither user access to the core database, the opposite gateway, tables, nor routine creation/alteration. The generated grants script states these exact assignments. Schema EXECUTE is safe here only because these schemas contain the reviewed fixed allowlist and application users cannot add routines.
+
+The private PHP configuration selects `db_name` for web calls and `auth_db_name` for login calls. Omitting `auth_db_name` preserves the existing single-schema configuration. Application PHP still executes prepared CALL statements only; metadata and privilege SQL belongs to operator setup/checks.
+
+Before release verify both principals can perform their intended calls and cannot access core tables, core session issuance from the web connection, the opposite gateway, or add procedures. Preserve the original host configuration and deploy only the isolated MeriMarzi paths. Keep support informed that the earlier request for direct core grants is superseded so those permissions are not subsequently added.
 
 ## Vercel
 

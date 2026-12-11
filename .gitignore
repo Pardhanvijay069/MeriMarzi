@@ -1,5 +1,6 @@
 # Generated deployment artifacts and environment secrets.
 .deployment/out/
+.deployment/out-before-*/
 **/config.local.php
 **/secrets.php
 .env

@@ -1,0 +1,27 @@
+-- Fixed allowlist for isolated cPanel procedure gateways. Create the two empty databases in cPanel first.
+-- Run as the stable cPanel database owner, never as an application user.
+-- No DROP, table writes, credential changes, dynamic SQL or custom DEFINER.
+ALTER DATABASE `{{WEB}}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `{{WEB}}`;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE PROCEDURE `sp_mm_connection_init`() SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_mm_connection_init`();
+CREATE PROCEDURE `sp_categories_list`() SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_categories_list`();
+CREATE PROCEDURE `sp_auth_resolve_session`(IN `p_tokenhash` binary(32)) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_auth_resolve_session`(`p_tokenhash`);
+CREATE PROCEDURE `sp_auth_revoke_session`(IN `p_tokenhash` binary(32)) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_auth_revoke_session`(`p_tokenhash`);
+CREATE PROCEDURE `sp_posts_submit_for_review`(IN `p_tokenhash` binary(32), IN `p_postid` bigint(20) unsigned, IN `p_expected_version` int(10) unsigned) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_posts_submit_for_review`(`p_tokenhash`, `p_postid`, `p_expected_version`);
+CREATE PROCEDURE `sp_posts_review_first_publication`(IN `p_tokenhash` binary(32), IN `p_revisionid` bigint(20) unsigned, IN `p_decision` varchar(25), IN `p_feedback` text) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_posts_review_first_publication`(`p_tokenhash`, `p_revisionid`, `p_decision`, `p_feedback`);
+CREATE PROCEDURE `sp_posts_get_mine`(IN `p_tokenhash` binary(32), IN `p_postid` bigint(20) unsigned) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_posts_get_mine`(`p_tokenhash`, `p_postid`);
+CREATE PROCEDURE `sp_posts_archive_own`(IN `p_tokenhash` binary(32), IN `p_postid` bigint(20) unsigned) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_posts_archive_own`(`p_tokenhash`, `p_postid`);
+CREATE PROCEDURE `sp_site_media_list`(IN `p_tokenhash` binary(32)) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_site_media_list`(`p_tokenhash`);
+CREATE PROCEDURE `sp_site_posts_update_published`(IN `p_tokenhash` binary(32), IN `p_postid` bigint(20) unsigned, IN `p_expected_version` int(10) unsigned, IN `p_title` varchar(255), IN `p_excerpt` text, IN `p_content` longtext, IN `p_categoryid` bigint(20) unsigned, IN `p_mediaid` bigint(20) unsigned) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_site_posts_update_published`(`p_tokenhash`, `p_postid`, `p_expected_version`, `p_title`, `p_excerpt`, `p_content`, `p_categoryid`, `p_mediaid`);
+CREATE PROCEDURE `sp_site_posts_read_v2`(IN `p_postid` bigint(20) unsigned) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_site_posts_read_v2`(`p_postid`);
+CREATE PROCEDURE `sp_site_posts_by_slug`(IN `p_slug` varchar(191)) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_site_posts_by_slug`(`p_slug`);
+CREATE PROCEDURE `sp_site_posts_create_draft`(IN `p_tokenhash` binary(32), IN `p_title` varchar(255), IN `p_slug` varchar(191), IN `p_content` longtext, IN `p_excerpt` text, IN `p_categoryid` bigint(20) unsigned) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_site_posts_create_draft`(`p_tokenhash`, `p_title`, `p_slug`, `p_content`, `p_excerpt`, `p_categoryid`);
+ALTER DATABASE `{{AUTH}}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `{{AUTH}}`;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE PROCEDURE `sp_mm_connection_init`() SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_mm_connection_init`();
+CREATE PROCEDURE `sp_auth_lookup_email`(IN `p_email` varchar(254)) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_auth_lookup_email`(`p_email`);
+CREATE PROCEDURE `sp_auth_issue_session`(IN `p_userid` bigint(20) unsigned, IN `p_tokenhash` binary(32), IN `p_minutes` int(11), IN `p_method` varchar(15)) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_auth_issue_session`(`p_userid`, `p_tokenhash`, `p_minutes`, `p_method`);
+CREATE PROCEDURE `sp_auth_record_login_attempt`(IN `p_eventkey` binary(32), IN `p_userid` bigint(20) unsigned, IN `p_identifierhash` binary(32), IN `p_networkhash` binary(32), IN `p_method` varchar(25), IN `p_outcome` varchar(25), IN `p_failurecode` varchar(50)) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_auth_record_login_attempt`(`p_eventkey`, `p_userid`, `p_identifierhash`, `p_networkhash`, `p_method`, `p_outcome`, `p_failurecode`);
+CREATE PROCEDURE `sp_site_login_locked`(IN `p_networkhash` binary(32)) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_site_login_locked`(`p_networkhash`);

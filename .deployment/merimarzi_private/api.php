@@ -152,6 +152,7 @@ try {
         if (!is_string($password)) $password = '';
         // Authentication has a separate, narrowly granted database principal.
         $auth = mm_connect(array_replace($config, [
+            'db_name' => $config['auth_db_name'] ?? $config['db_name'],
             'db_user' => $config['auth_db_user'], 'db_pass' => $config['auth_db_pass'],
         ]));
         $ipHash = ipKey();

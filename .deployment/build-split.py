@@ -4,14 +4,20 @@ from urllib.parse import urlsplit
 
 parser = argparse.ArgumentParser(description='Build isolated cPanel PHP and Vercel static packages; no deployment or database changes.')
 parser.add_argument('--database', required=True)
+parser.add_argument('--web-database', help='Optional empty database for the web procedure gateway.')
+parser.add_argument('--auth-database', help='Optional empty database for the authentication procedure gateway.')
 parser.add_argument('--web-user', required=True)
 parser.add_argument('--auth-user', required=True)
 parser.add_argument('--site-origin', required=True)
 parser.add_argument('--backend-origin', required=True, help='HTTPS hostname only; /merimarzi-api is added automatically.')
 args = parser.parse_args()
-for value in (args.database, args.web_user, args.auth_user):
+for value in filter(None, (args.database, args.web_database, args.auth_database, args.web_user, args.auth_user)):
     if not re.fullmatch(r'[A-Za-z0-9_]+', value):
         parser.error('Database and user names must contain only letters, numbers and underscores.')
+if bool(args.web_database) != bool(args.auth_database):
+    parser.error('Both gateway database names are required together.')
+if args.web_database and len({args.database, args.web_database, args.auth_database}) != 3:
+    parser.error('Core, web gateway and authentication gateway databases must be distinct.')
 if args.web_user == args.auth_user:
     parser.error('Web and authentication database users must be separate.')
 for value in (args.site_origin, args.backend_origin):
@@ -122,13 +128,30 @@ grants = {
     args.auth_user: ['sp_mm_connection_init','sp_auth_lookup_email','sp_auth_issue_session',
         'sp_auth_record_login_attempt','sp_site_login_locked'],
 }
-sql = '-- Run only after creating these two dedicated localhost database users.\n'
-for user, procedures in grants.items():
-    for proc in procedures:
-        sql += f"GRANT EXECUTE ON PROCEDURE `{args.database}`.`{proc}` TO '{user}'@'localhost';\n"
+if args.web_database:
+    template = (root / '.deployment/procedure-gateways.sql.template').read_text(encoding='utf-8')
+    sql = template.replace('{{CORE}}', args.database).replace('{{WEB}}', args.web_database).replace('{{AUTH}}', args.auth_database)
+    # Check that the fixed wrapper surface still agrees with the application grant allowlist.
+    web_sql, auth_sql = sql.split(f'ALTER DATABASE `{args.auth_database}`', 1)
+    for section, expected in ((web_sql, grants[args.web_user]), (auth_sql, grants[args.auth_user])):
+        actual = re.findall(r'CREATE PROCEDURE `([^`]+)`', section)
+        if actual != expected:
+            raise RuntimeError('Gateway procedures differ from the reviewed grant allowlist.')
+    (stage / 'procedure-gateways.sql').write_text(sql, encoding='utf-8')
+    sql = '-- Only these EMPTY, procedure-only gateway schemas receive schema EXECUTE. Never the core schema.\n'
+    for schema, user in ((args.web_database, args.web_user), (args.auth_database, args.auth_user)):
+        sql += f"GRANT EXECUTE ON `{schema}`.* TO '{user}'@'localhost';\n"
+else:
+    sql = '-- Run only after creating these two dedicated localhost database users.\n'
+    for user, procedures in grants.items():
+        for proc in procedures:
+            sql += f"GRANT EXECUTE ON PROCEDURE `{args.database}`.`{proc}` TO '{user}'@'localhost';\n"
 (stage / 'routine-grants.sql').write_text(sql, encoding='utf-8')
 config_path = private / 'config.php'
-config_path.write_text(config_path.read_text(encoding='utf-8').replace('gkdreamz_merimarzi', args.database).replace('https://merimarzi-seven.vercel.app', args.site_origin), encoding='utf-8')
+config = config_path.read_text(encoding='utf-8').replace('gkdreamz_merimarzi', args.web_database or args.database).replace('https://merimarzi-seven.vercel.app', args.site_origin)
+if args.auth_database:
+    config = config.replace("    'site_origin'", f"    'auth_db_name' => '{args.auth_database}',\n    'site_origin'")
+config_path.write_text(config, encoding='utf-8')
 vercel_path = front / 'vercel.json'
 vercel_path.write_text(vercel_path.read_text(encoding='utf-8').replace('https://gkdreamz.com', args.backend_origin), encoding='utf-8')
 # Rebuild the archive after applying the reviewed, non-secret environment names.
