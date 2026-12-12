@@ -7,9 +7,14 @@ if (Get-NetTCPConnection -State Listen -LocalPort 8086 -ErrorAction SilentlyCont
     throw 'Port 8086 is already in use. Check the running preview first.'
 }
 $previous = $env:MERIMARZI_CONFIG
+$oldPreviewKey = $env:MM_PREVIEW_KEY
 $oldKey = $env:FISH_API_KEY
 $oldVoice = $env:FISH_REFERENCE_ID
 try {
+    $bytes = New-Object byte[] 32
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    $env:MM_PREVIEW_KEY = [BitConverter]::ToString($bytes).Replace('-','')
     $env:FISH_REFERENCE_ID = $null
     $env:FISH_API_KEY = $null
     if ($Fish) {
@@ -24,6 +29,7 @@ try {
     $server = Start-Process -FilePath $php -ArgumentList '-S','localhost:8086','-t','public_html','merimarzi_private/router.php' -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $root '.local\ai-local-errors.log')
     $server.Id | Set-Content (Join-Path $root '.local\ai-server.pid')
 } finally {
+    $env:MM_PREVIEW_KEY = $oldPreviewKey
     $env:MERIMARZI_CONFIG = $previous
     $env:FISH_API_KEY = $oldKey
     $env:FISH_REFERENCE_ID = $oldVoice

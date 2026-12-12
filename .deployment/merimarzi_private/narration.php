@@ -17,18 +17,25 @@ function narrationEngines(): array {
 function narrationOffline(string $script): string {
     $lab = dirname(__DIR__) . '/.local/voice-lab';
     $python = "$lab/parler-venv/Scripts/python.exe";
-    $command = [$python, '-B', __DIR__ . '/indic_preview.py'];
+    $command = [$python, '-B', __DIR__ . '/indic_preview.py', '--report'];
     $pipes = [];
     $process = proc_open($command, [['pipe','r'], ['pipe','w'], ['file','NUL','a']], $pipes, $lab, null,
         ['bypass_shell'=>true,'create_process_group'=>true,'create_new_console'=>false]);
     if (!is_resource($process)) respond(503,['error'=>'Indic Parler could not start.']);
     fwrite($pipes[0],json_encode(['script'=>$script], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
     fclose($pipes[0]);
+    $stats = json_decode((string)fgets($pipes[1], 256), true);
     $wav = stream_get_contents($pipes[1]);
     fclose($pipes[1]);
     $code = proc_close($process);
     if ($code !== 0 || substr($wav,0,4)!=='RIFF' || substr($wav,8,4)!=='WAVE' || strlen($wav)<1000) {
         respond(502,['error'=>'Offline generation failed. Check the model cache and available GPU memory, then try a shorter passage.']);
+    }
+    if (isset($stats['device'], $stats['load'], $stats['synth'])) {
+        header('X-Voice-Device: '.($stats['device']==='cuda' ? 'GPU' : 'CPU'));
+        header('X-Voice-Graphs: '.(!empty($stats['graphs']) ? 'on' : 'off'));
+        header('X-Voice-Load: '.(float)$stats['load']);
+        header('X-Voice-Synthesis: '.(float)$stats['synth']);
     }
     return $wav;
 }

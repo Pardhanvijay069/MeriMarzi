@@ -11,3 +11,9 @@ The editor now runs on the Windows development PC. No cloud desktop is required.
 5. The optional -Fish flag prompts for a voice ID and private key at startup. Use only for authorized private tests after confirming the free model is still available. Recheck terms before extending the expiry guard. Selecting Fish also requires consent for each passage. There is no automatic provider switch or paid retry.
 
 The launcher is for an existing local installation. The repository does not include credentials, database contents, the model or test audio.
+
+## Offline performance
+
+The Windows launcher creates a random per-run key for a local authenticated named pipe. The first Generate starts a worker. It holds model weights until ten minutes of inactivity and renders fresh audio on every request. No audio cache or extra HTTP port is used. The editor reports the device and model load and synthesis times. Local PHP waits for the worker, so other requests to port 8086 may wait too.
+
+The optimized path uses a complete checkpoint, unpadded single-item inputs and CUDA Graphs for Parler decoder steps. Sampling, model precision, cue timing and the 44.1 kHz PCM output are unchanged. Tested on RTX 3050 6 GB with torch 2.6.0+cu124, transformers 4.46.1 and parler-tts d108732. After library changes recheck the same representative input with the local comparison script. Set MM_VOICE_GRAPHS=0 before launching the preview to use ordinary generation. Unsupported graph operations fall back to ordinary local synthesis.

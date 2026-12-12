@@ -26,7 +26,15 @@ async function request(data, signal) {
         if (!response.ok) throw new Error(result.error || 'Could not prepare the narration.');
         return result;
     }
-    if (response.ok && type.startsWith('audio/')) return response.blob();
+    if (response.ok && type.startsWith('audio/')) {
+        const device = response.headers.get('X-Voice-Device');
+        const load = Number(response.headers.get('X-Voice-Load'));
+        const synth = Number(response.headers.get('X-Voice-Synthesis'));
+        const timing = ['GPU','CPU'].includes(device) && synth > 0
+            ? [device, load ? 'Load ' + load + 's' : 'Model ready', 'Voice ' + synth + 's'].join(' · ')
+            : '';
+        return {blob:await response.blob(), timing};
+    }
     throw new Error('The local voice service did not return a usable response.');
 }
 
@@ -209,10 +217,10 @@ export function mountNarration(form) {
         try { audio = await request(payload,signal); }
         finally { clearInterval(timer); }
         if (signal.aborted) return;
-        url = URL.createObjectURL(audio);
+        url = URL.createObjectURL(audio.blob);
         player.src = url;
         player.hidden = false;
-        message.textContent = 'Ready to play. This audio stays in the tab.';
+        message.textContent = (audio.timing ? audio.timing + ' · ' : '') + 'Ready to play. This audio stays in the tab.';
     });
     el('details').addEventListener('toggle',async () => {
         if (!el('details').open) {player.pause(); return;}
