@@ -1,12 +1,50 @@
+import { suggestEmotions } from './emotions.js';
+
 const cues = ['relaxed', 'soft tone', 'curious', 'happy', 'chuckling', 'break', 'long-break',
     'nostalgic', 'hopeful', 'excited', 'confident', 'whispering', 'calm', 'emphasis', 'surprised', 'sarcastic'];
 const tags = new RegExp('\\[(' + cues.join('|') + ')\\] ', 'g');
 export function words(script) {
     return script.replace(tags, '');
 }
-export function previewText(script) {
+// Retain hand-placed cues before and after a story edit. Never reinsert
+// text from a deleted passage or split a cue while the author is typing.
+export function moveCues(script, next) {
+    // Editing a title and the end of the body can otherwise make the whole
+    // narration appear to be a single replacement.
+    const oldBoundary = script.indexOf('\n\n'), newBoundary = next.indexOf('\n\n');
+    if (oldBoundary>0 && newBoundary>0 &&
+        words(script.slice(0,oldBoundary))!==next.slice(0,newBoundary)) {
+        const header = moveSpan(script.slice(0,oldBoundary), next.slice(0,newBoundary));
+        const body = moveSpan(script.slice(oldBoundary+2), next.slice(newBoundary+2));
+        return header + '\n\n' + body;
+    }
+    return moveSpan(script,next);
+}
+function moveSpan(script, next) {
+    const prior = words(script);
+    if (!prior || !next) return next;
+    let left = 0, right = 0;
+    while (left < prior.length && prior[left] === next[left]) left++;
+    while (right < Math.min(prior.length,next.length)-left &&
+        prior[prior.length-1-right] === next[next.length-1-right]) right++;
+    const keep = [];
+    let removed = 0;
+    for (const match of script.matchAll(tags)) {
+        const pos = match.index-removed;
+        removed += match[0].length;
+        if (pos >= prior.length-right) keep.push([next.length-prior.length+pos,match[0]]);
+        else if (pos < left || (pos===left && right && next.length>left+right)) keep.push([pos,match[0]]);
+    }
+    let result = '', offset = 0;
+    for (const [index, tag] of keep) {
+        result += next.slice(offset,index) + tag;
+        offset = index;
+    }
+    return result + next.slice(offset);
+}
+export function previewText(script, hasTitle=true) {
     const body = script.split(/\n\n+/).filter(Boolean);
-    const first = (body.length > 1 ? body[1] : body[0] || '').trim();
+    const first = (hasTitle && body.length > 1 ? body[1] : body[0] || '').trim();
     const sentenceEnd = first.search(/[.?!।](?=\s|$)/u);
     if (sentenceEnd >= 0 && sentenceEnd < 220) return first.slice(0, sentenceEnd + 1);
     if (Array.from(first).length <= 220) return first;
@@ -50,7 +88,7 @@ export function mountNarration(form) {
       <div class="voice-content">
         <div class="voice-options">
           <label>Voice engine<select id="voice-engine">
-            <option value="offline">Indic Parler · Divya</option>
+            <option value="offline">Divya · Sample 1</option>
             <option value="fish">Fish Audio · S3 Pro Free</option>
           </select></label>
           <label>Passage<select id="voice-range">
@@ -67,13 +105,18 @@ export function mountNarration(form) {
           </select>
         </label>
         <p id="voice-info"></p>
+        <div class="emotion-tools">
+          <button id="auto-emotions" type="button">Auto emotions</button>
+          <button id="undo-emotions" type="button" hidden>Undo</button>
+          <span id="cue-count" aria-live="polite"></span>
+        </div>
+        <label>Voice script<textarea id="voice-script" rows="8" spellcheck="false" aria-describedby="voice-help"></textarea></label>
+        <p id="voice-help">Auto emotions suggests new cues. Type inside the brackets to edit them, or place the cursor before a word and add a cue.</p>
         <div class="voice-toolbar" role="group" aria-label="Add an expression at the cursor">
           <select id="voice-cue" aria-label="Expression"></select>
           <button type="button" id="add-cue">+ Add cue</button>
           <button type="button" id="reset-script">Use story text</button>
         </div>
-        <label>Voice script<textarea id="voice-script" rows="7" spellcheck="false" aria-describedby="voice-help"></textarea></label>
-        <p id="voice-help">Place the cursor before a word and add a cue. Only the voice script includes these directions.</p>
         <div id="voice-excerpt"></div>
         <label id="fish-consent" hidden><input type="checkbox"> Send just this passage to Fish Audio for a private free test</label>
         <div class="voice-actions">
@@ -87,12 +130,14 @@ export function mountNarration(form) {
     const el = selector => root.querySelector(selector);
     const engine = el('#voice-engine'), range = el('#voice-range'), field = el('#voice-script');
     const pronunciation = el('#voice-pronunciation');
+    const auto = el('#auto-emotions'), undo = el('#undo-emotions');
     const generate = el('#generate-ai'), save = el('#save-cues'), player = el('audio');
     const message = el('#voice-message'), consent = el('#fish-consent input'), cue = el('#voice-cue');
     const title = form.elements.title, body = form.elements.body;
     const source = () => [title.value.trim(),body.value.trim()].filter(Boolean).join('\n\n');
     for (const tag of cues) cue.append(new Option(tag[0].toUpperCase()+tag.slice(1),tag));
     let story, original, digest, saved, capabilities, job, url, selection = '';
+    let undoState, mode = 'waiting';
     function clearPlayer() {
         if (!url) return;
         player.pause();
@@ -104,7 +149,7 @@ export function mountNarration(form) {
     }
     function passage() {
         if (range.value === 'selection') return selection.trim();
-        return range.value === 'short' ? previewText(field.value) : field.value.trim();
+        return range.value === 'short' ? previewText(field.value, !!title.value.trim()) : field.value.trim();
     }
     function draft() {
         if (!field.value || field.value === saved || (field.value === source() && (!saved || original !== source()))) return null;
@@ -116,8 +161,16 @@ export function mountNarration(form) {
         const text = passage();
         const valid = words(field.value) === source();
         const length = Array.from(text).length;
+        const directions = Array.from(field.value.matchAll(tags), match=>match[1]);
+        const pauses = directions.filter(d=>d.endsWith('break')).length;
+        const tones = directions.length-pauses;
+        const tooMany = (text.match(tags) || []).length>40;
+        el('#cue-count').textContent = tones+' tone'+(tones===1?'':'s')+' · '+pauses+' pause'+(pauses===1?'':'s');
+        auto.disabled = !!job || !valid || !body.value.trim();
+        undo.hidden = !undoState;
+        undo.disabled = !!job;
         const ready = capabilities?.[engine.value];
-        el('#voice-summary').textContent = fish ? 'Fish · Free test' : 'Offline · Divya';
+        el('#voice-summary').textContent = fish ? 'Fish · Free test' : 'Divya · Sample 1';
         el('#voice-info').textContent = !capabilities ? 'Checking the local service…' : fish
             ? capabilities.expired ? 'Free access needs to be rechecked. Fish is disabled.'
             : ready ? 'Private test only. Only the passage below goes to Fish when you confirm and generate.'
@@ -131,8 +184,9 @@ export function mountNarration(form) {
         el('#voice-excerpt').textContent = !valid ? 'Keep the words unchanged. Use story text to start again.'
             : !text ? (range.value === 'selection' ? 'Select lines in the voice script.' : 'Enter a story above to start.')
             : length > 2400 ? 'Choose a passage of up to 2,400 characters.'
+            : tooMany ? 'Select fewer lines or reduce this passage to 40 cues.'
             : range.value === 'full' ? 'Title and full story · ' + length + ' characters' : text;
-        generate.disabled = !!job || !valid || !ready || (fish && !consent.checked) || !words(text).trim() || length>2400;
+        generate.disabled = !!job || !valid || !ready || (fish && !consent.checked) || !words(text).trim() || length>2400 || tooMany;
         generate.textContent = job?.kind === 'generate' ? 'Generating…' : range.value === 'full' ? 'Generate story' : 'Generate preview';
         save.hidden = !story;
         save.disabled = !!job || !digest || source() !== original || !valid || saved === field.value;
@@ -149,9 +203,11 @@ export function mountNarration(form) {
         job?.abort();
         job = story = digest = null;
         original = saved = selection = '';
+        mode = 'waiting';
+        undoState = null;
         field.value = source();
         engine.value = 'offline';
-        pronunciation.value = 'mixed';
+        pronunciation.value = 'phonetic';
         range.value = 'short';
         el('details').open = false;
         changed();
@@ -175,7 +231,11 @@ export function mountNarration(form) {
             if (signal.aborted) return;
             digest = r.digest;
             saved = r.script || original;
-            if (source() === original) field.value = saved;
+            if (source() === original) {
+                field.value = saved;
+                mode = r.script ? 'manual' : 'waiting';
+                if (el('details').open && mode==='waiting') applySuggestions();
+            }
         });
     }
     async function persist(post, data, signal) {
@@ -183,26 +243,62 @@ export function mountNarration(form) {
         const expected = data.digest || (await request({action:'read',...key},signal)).digest;
         return request({action:'save',...key,script:data.script,digest:expected},signal);
     }
+    function replaceScript(script, nextMode) {
+        if (field.value !== script) undoState = {value:field.value, mode};
+        mode = nextMode;
+        selection = '';
+        field.value = script;
+        changed();
+    }
+    function applySuggestions() {
+        if (!body.value.trim() || words(field.value)!==source()) return;
+        const suggestions = suggestEmotions(source(), !!title.value.trim());
+        if (words(suggestions)!==source()) return;
+        replaceScript(suggestions, 'auto');
+        message.textContent = 'Cues suggested on this device. Review them before saving.';
+    }
+    auto.onclick = applySuggestions;
+    undo.onclick = () => {
+        if (!undoState) return;
+        field.value = undoState.value;
+        mode = undoState.mode;
+        undoState = null;
+        selection = '';
+        changed();
+    };
     function sync() {
         job?.abort(); job = null;
         selection = '';
-        field.value = story && source() === original ? saved || original : source();
+        undoState = null;
+        if (mode==='manual') field.value = moveCues(field.value,source());
+        else {
+            field.value = source();
+            if (body.value.trim() && (mode==='auto' || el('details').open)) {
+                applySuggestions();
+                return;
+            }
+        }
         changed();
     }
     for (const input of [title,body]) input.addEventListener('input',sync);
-    field.addEventListener('input',()=>{selection=''; changed();});
+    field.addEventListener('input',()=>{mode='manual';selection=''; changed();});
     field.addEventListener('select',()=>{
         selection = field.value.slice(field.selectionStart,field.selectionEnd);
         if (range.value === 'selection') changed();
     });
     el('#add-cue').onclick = () => {
         const pos = field.selectionStart;
-        field.setRangeText('['+cue.value+'] ',pos,pos,'end');
+        const tag = '['+cue.value+'] ';
+        const inside = Array.from(field.value.matchAll(tags)).find(m=>pos>=m.index && pos<m.index+m[0].length);
+        const replace = inside && inside[1].endsWith('break')===cue.value.endsWith('break');
+        const insert = inside?.index ?? pos;
+        field.setRangeText(tag,insert,insert+(replace ? inside[0].length : 0),'end');
+        mode = 'manual';
         field.focus();
         selection = '';
         changed();
     };
-    el('#reset-script').onclick = () => {field.value=source();selection='';changed();};
+    el('#reset-script').onclick = () => replaceScript(source(),'manual');
     engine.onchange = range.onchange = pronunciation.onchange = changed;
     consent.onchange = update;
     save.onclick = () => run('save',async signal => {
@@ -210,6 +306,8 @@ export function mountNarration(form) {
         if (signal.aborted) return;
         digest = result.digest;
         saved = result.script;
+        mode = 'manual';
+        undoState = null;
         message.textContent = 'Voice cues saved. Story text unchanged.';
     });
     generate.onclick = () => run('generate',async signal => {
@@ -238,6 +336,7 @@ export function mountNarration(form) {
     });
     el('details').addEventListener('toggle',async () => {
         if (!el('details').open) {player.pause(); return;}
+        if (mode==='waiting' && !job) applySuggestions();
         try {capabilities = await request({action:'status'});}
         catch (error) {capabilities={}; message.textContent=error.message;}
         update();

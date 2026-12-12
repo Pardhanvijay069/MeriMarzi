@@ -62,17 +62,27 @@ def finish(wav, preserve_breaks=False):
     start = max(0, voiced[0] - 12*frame)
     end = min(len(pcm), voiced[-1] + 19*frame)
     trimmed = array('h')
-    if not preserve_breaks:
-        for left, right in zip(voiced, voiced[1:]):
-            if right-left > 58*frame:
-                cut = left + 22*frame
-                resume = right - 20*frame
-                fade = frame
-                for k in range(fade):
-                    pcm[cut-1-k] = round(pcm[cut-1-k]*k/fade)
-                    pcm[resume+k] = round(pcm[resume+k]*k/fade)
-                trimmed.extend(pcm[start:cut])
-                start = resume
+    # The worker inserts 450/850 ms of exact zeros for explicit breaks.
+    # Bound the *combined* pause so model padding doesn't stack on top.
+    for left, right in zip(voiced, voiced[1:]):
+        if right-left <= 58*frame:
+            continue
+        keep = 42
+        if preserve_breaks:
+            quiet = pcm[left:right].tobytes()
+            if bytes(2*round(rate*0.85)) in quiet:
+                keep = 91
+            elif bytes(2*round(rate*0.45)) in quiet:
+                keep = 51
+        if right-left <= keep*frame:
+            continue
+        cut = left + (keep-20)*frame
+        resume = right - 20*frame
+        for k in range(frame):
+            pcm[cut-1-k] = round(pcm[cut-1-k]*k/frame)
+            pcm[resume+k] = round(pcm[resume+k]*k/frame)
+        trimmed.extend(pcm[start:cut])
+        start = resume
     trimmed.extend(pcm[start:end])
     peak = max(map(abs, trimmed))
     gain = min(3.55, 26000/peak)

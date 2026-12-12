@@ -32,6 +32,10 @@ class VoiceTest(unittest.TestCase):
         raw = make([0]*4000+[9200]*3000+[0]*9000+[-9200]*3000+[0]*4000)
         short = finish(raw)
         long = finish(raw, True)
+        padded = make([0]*3000 + [9000]*3000 + [2]*6000 + [0]*4500 + [3]*6000 + [-9000]*3000 + [0]*3000)
+        with wave.open(io.BytesIO(finish(padded, True))) as w:
+            # 0.12 + 0.30 + 0.50 + 0.30 + 0.18 seconds after trimming
+            self.assertAlmostEqual(w.getnframes()/10000, 1.40, places=2)
         self.assertLess(len(short),len(long))
         self.assertLess(len(long),len(raw))
         with wave.open(io.BytesIO(short)) as w:
