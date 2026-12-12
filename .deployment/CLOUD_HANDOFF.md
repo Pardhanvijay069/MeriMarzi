@@ -1,17 +1,13 @@
-# MeriMarzi AI narration checkpoint
+# MeriMarzi local narration
 
-The next work belongs on the Cloud Desktop. Only implement AI generation. Defer recording and user uploads. Default to offline Indic Parler (Divya) and keep Fish Audio S3 Pro Free optional for private tests only. Never send story text without a user click and explicit Fish opt-in. No paid models, no paid fallback, no copied API keys, no production database credentials. Keep public Listen unchanged.
+The editor now runs on the Windows development PC. No cloud desktop is required. The public Listen feature stays independent. Recording and user uploads are deferred.
 
-## Current state
+## Local setup
 
-- Existing public site runs on Vercel with PHP and MariaDB on cPanel. Keep the other hosted site untouched. All application database statements must remain stored procedure calls.
-- The four public stories have narrationtext in production and on the original development PC. See NARRATION.md. The new author-only procedure in .deployment/11_admin_narration.sql was installed on the development PC only. The model produced an 8.38 second WAV in a standalone Windows test. The integrated route and editor have not been verified. The local API startup probe failed.
-- The Git repository contains the frontend and the private PHP templates under .deployment/merimarzi_private. It excludes the full local DB, private config, Python environment, model and credentials. Do not assume those exist in Cloud.
-- The new endpoint is guarded by local origin, authenticated admin and stored procedure checks. The generated production package intentionally does not enable this work in progress.
+1. Use the existing MeriMarzi development folder with the frontend under public_html. Place the private PHP templates and start-ai-local.ps1 from .deployment next to public_html. Keep the private configuration, Python environment, model and database outside the web root. Keep .deployment excluded from web deployments.
+2. Start XAMPP MySQL. Use the local database with narrationtext and the procedure from 11_admin_narration.sql. Grant the local web account execute on sp_site_author_narration. Never import a reset schema. This procedure was installed only on the development PC.
+3. The worker expects .local/voice-lab/parler-venv/Scripts/python.exe with torch, transformers, parler_tts, numpy and soundfile. Use the existing approved Indic Parler and FLAN-T5 caches under .local/voice-lab/hf-cache/hub. Config must specify the local environment. The worker runs offline.
+4. From the project folder run .\start-ai-local.ps1 once, then open http://localhost:8086/admin.html. Sign in and edit a story or enter draft text. Open AI narration. Select a passage and add cues before words. Save cues stores only the script via a stored procedure. Generate preview keeps the audio in the browser tab. Start with one sentence. Other requests to this preview server wait while generation runs.
+5. The optional -Fish flag prompts for a voice ID and private key at startup. Use only for authorized private tests after confirming the free model is still available. Recheck terms before extending the expiry guard. Selecting Fish also requires consent for each passage. There is no automatic provider switch or paid retry.
 
-## Remaining work in Cloud
-
-1. Check Linux, GPU, availability of the approved Indic Parler model, Python, PHP, MariaDB and the existing test suite. Use disposable fixtures and local credentials for tests. Keep the preview private. Configure the Python path, cache and stderr portably. Never silently replace a missing offline engine with a cloud service.
-2. Implement src/narration.js and apply the draft hooks with git apply .deployment/admin-preview.patch. Remove the draft patch once incorporated. Keep existing story editing intact. Provide editable bracket cues, save against version and digest, a short preview and full narration, engine and consent controls, generation state, playback and clear errors. Avoid retaining audio by default. Support a private Cloud preview without relaxing public protections.
-3. Review Fish free availability before any use. The last documented free window was through December 31, 2026. No production or paid usage is approved. No Fish key or voice ID is configured here.
-4. Test both engines as available, anonymous access rejection, cue integrity, mobile UI and no automatic paid calls. Report real vs simulated results. Commit and push scoped changes on this branch. Do not deploy unfinished changes.
+The launcher is for an existing local installation. The repository does not include credentials, database contents, the model or test audio.

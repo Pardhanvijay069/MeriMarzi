@@ -237,6 +237,7 @@
                     </label>
                     <label id="illustration-field" hidden>Illustration<select name="mediaId"><option value="">No illustration</option></select></label>
                     <p class="note" id="illustration-note" hidden>Illustrations appear on the full story, with a small preview on hover or hold.</p>
+                    <div id="ai-narration" hidden></div>
                     <button type="submit" id="save-story" disabled>Publish story</button>
                     <button type="button" id="cancel-edit" hidden>Cancel edit</button>
                 </form>
@@ -253,6 +254,13 @@
         import { authStatus, login, logout, createPost, deletePost, makeText, readPosts, updatePost, readMedia } from './src/posts.js';
 
         const postForm = document.querySelector('#post-form');
+        let narration;
+        if (['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
+            import('./src/narration.js').then(({ mountNarration }) => {
+                narration = mountNarration(postForm);
+                if (editing) narration.open(editing);
+            }).catch(() => { status.textContent = 'AI preview unavailable. Story editing still works.'; });
+        }
         let editing = null;
         let editRequest = 0;
         let loadingEdit = false;
@@ -271,6 +279,7 @@
             editRequest++;
             loadingEdit = false;
             editing = null; postForm.reset(); saveButton.textContent = 'Publish story';
+            narration?.reset();
             document.querySelector('#editor-heading').textContent = 'New story';
             cancelButton.hidden = true;
             document.querySelector('#illustration-field').hidden = true;
@@ -312,6 +321,7 @@
             editing = {id:post.id, version:Number(post.version)};
             for (const name of ['title','category','excerpt','body']) postForm.elements[name].value = post[name];
             picker.value = post.mediaId || '';
+            narration?.open(editing);
             document.querySelector('#editor-heading').textContent = 'Edit story';
             saveButton.textContent = 'Save changes'; cancelButton.hidden = false;
             document.querySelector('#illustration-field').hidden = false;
@@ -383,7 +393,7 @@
 
         postForm.addEventListener('submit', async (event) => {
             event.preventDefault();
-            if (!storageReady || loadingEdit || saving) return;
+            if (!storageReady || loadingEdit || saving || narration?.busy()) return;
 
             const values = new FormData(postForm);
             const post = {
@@ -401,14 +411,26 @@
             try {
                 saving = true;
                 updateSaveButton();
+                const voiceDraft = narration?.draft();
                 const wasEditing = Boolean(editing);
                 const result = editing
                     ? await updatePost(editing.id, {...post, version:editing.version, mediaId:postForm.elements.mediaId.value || null})
                     : await createPost(post);
                 posts = result.posts;
+                const saved = result.post || posts.find(item => String(item.id) === String(result.createdId));
+                let voiceMessage = voiceDraft && !saved ? ' Voice cues not saved. Reopen the story and save cues.' : '';
+                if (voiceDraft && saved) {
+                    try {
+                        await narration.persist(saved, voiceDraft);
+                        voiceMessage = ' Voice cues saved.';
+                    } catch (error) {
+                        voiceMessage = ' Voice cues not saved. ' + error.message;
+                    }
+                }
                 renderPosts();
                 resetEditor();
                 status.textContent = wasEditing ? 'Changes saved. The story keeps its original link.' : 'Story published and saved to database.';
+                status.textContent += voiceMessage;
             } catch (error) {
                 status.textContent = `Could not save your story: ${error.message}`;
             } finally {

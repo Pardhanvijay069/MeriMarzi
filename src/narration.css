@@ -1,0 +1,70 @@
+#ai-narration {
+    min-width: 0;
+    border-block: 3px double #876c52;
+    background: #f6ecd7;
+}
+#ai-narration summary {
+    cursor: pointer;
+    padding: 15px 14px;
+    color: #84221b;
+    font: bold 17px Georgia, serif;
+}
+#ai-narration summary:focus-visible { outline: 2px solid #8f231e; }
+#voice-summary {
+    float: right;
+    font: bold 12px/20px 'Courier New', monospace;
+    color: #5c4834;
+}
+.voice-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding: 0 15px 16px;
+    border-top: 1px solid #ccb38f;
+}
+.voice-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 14px;
+}
+#ai-narration label, #ai-narration select { min-width: 0; }
+#ai-narration p, #voice-excerpt {
+    font: 15px/1.45 Georgia, serif;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.voice-toolbar, .voice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#ai-narration .voice-toolbar select { flex: 1 1 130px; }
+#ai-narration button:not(#generate-ai) { color: #85251e; background: #fff9eb; }
+#ai-narration button:disabled { opacity: .55; cursor: default; }
+#ai-narration button:enabled:hover { box-shadow: 0 2px 0 #523b2e; }
+#ai-narration #voice-script {
+    line-height: 1.55;
+    font-family: Georgia, serif;
+    text-transform: none;
+}
+#voice-excerpt {
+    border-left: 3px solid #9d3023;
+    padding: 8px 12px;
+    background: #fff9eb;
+    white-space: pre-wrap;
+}
+#ai-narration #fish-consent {
+    display: flex;
+    align-items: center;
+    font: 16px/1.35 Georgia, serif;
+    text-transform: none;
+    letter-spacing: normal;
+}
+#fish-consent input { width: 18px; height: 18px; flex: none; accent-color: #97281f; }
+#voice-message { color: #84221b; }
+#voice-message:empty { display: none; }
+#ai-narration audio { width: 100%; min-width: 0; }
+@media (max-width: 620px) {
+    .voice-options { grid-template-columns: minmax(0, 1fr); }
+    #ai-narration .voice-toolbar select { flex-basis: 100%; }
+    #ai-narration button { padding-inline: 10px; }
+    #voice-summary { display: block; float: none; margin: 3px 0 0 18px; }
+    .post-form { grid-template-columns: minmax(0, 1fr); }
+}

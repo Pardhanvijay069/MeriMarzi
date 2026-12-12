@@ -207,7 +207,9 @@ try {
         }
         $revision = mm_call_one($db, 'sp_posts_submit_for_review', [$tokenHash, $draft['postid'], $draft['version']], [0 => PDO::PARAM_LOB, 1 => PDO::PARAM_INT, 2 => PDO::PARAM_INT]);
         mm_call($db, 'sp_posts_review_first_publication', [$tokenHash, $revision['revisionid'], 'approve', 'Published through the admin editor.'], [0 => PDO::PARAM_LOB, 1 => PDO::PARAM_INT]);
-        respond(201, ['posts' => mm_read_posts($db)]);
+        $result = ['posts' => mm_read_posts($db)];
+        if ($local) $result['createdId'] = (string) $draft['postid'];
+        respond(201, $result);
     }
     if ($method === 'PUT' && preg_match('#^/api/posts/([0-9]{1,20})$#D', $path, $matches)) {
         if (!authorized($db)) respond(401, ['error' => 'Admin login required.']);
