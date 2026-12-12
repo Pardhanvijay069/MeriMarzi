@@ -255,6 +255,17 @@ if __name__ == '__main__':
         preview(None)
     else:
         data = json.load(sys.stdin.buffer)
+        script = data['script']
+        mode = data.get('pronunciation')
+        enhance = mode in ('mixed', 'phonetic')
+        if enhance:
+            from hinglish import pronounce, finish
+            script = pronounce(script, mode)
         with contextlib.redirect_stdout(sys.stderr):
-            result = preview(data['script'])
-        sys.stdout.buffer.write(result if '--report' in sys.argv else result.split(b'\n', 1)[1])
+            result = preview(script)
+        header, wav = result.split(b'\n', 1)
+        if enhance:
+            wav = finish(wav, preserve_breaks='[break]' in script or '[long-break]' in script)
+        if '--report' in sys.argv:
+            sys.stdout.buffer.write(header+b'\n')
+        sys.stdout.buffer.write(wav)

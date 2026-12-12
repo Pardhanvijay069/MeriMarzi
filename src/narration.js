@@ -59,6 +59,13 @@ export function mountNarration(form) {
             <option value="selection">Selected lines</option>
           </select></label>
         </div>
+        <label id="pronunciation-field">Pronunciation
+          <select id="voice-pronunciation" aria-describedby="voice-info">
+            <option value="mixed">Hinglish · Keep English words</option>
+            <option value="phonetic">Hinglish · Hindi pronunciation</option>
+            <option value="original">Original spelling and pauses</option>
+          </select>
+        </label>
         <p id="voice-info"></p>
         <div class="voice-toolbar" role="group" aria-label="Add an expression at the cursor">
           <select id="voice-cue" aria-label="Expression"></select>
@@ -79,6 +86,7 @@ export function mountNarration(form) {
     </details>`;
     const el = selector => root.querySelector(selector);
     const engine = el('#voice-engine'), range = el('#voice-range'), field = el('#voice-script');
+    const pronunciation = el('#voice-pronunciation');
     const generate = el('#generate-ai'), save = el('#save-cues'), player = el('audio');
     const message = el('#voice-message'), consent = el('#fish-consent input'), cue = el('#voice-cue');
     const title = form.elements.title, body = form.elements.body;
@@ -116,6 +124,10 @@ export function mountNarration(form) {
             : 'Fish is not set up. Start the local server with a private Fish API key and voice ID to enable it.'
             : ready ? 'Divya reads on this PC. Try a sentence first. The local server stays busy while audio is generated.' : 'Indic Parler is unavailable. Check the local model and Python environment.';
         el('#fish-consent').hidden = !(fish && ready);
+        el('#pronunciation-field').hidden = fish;
+        if (!fish && ready && pronunciation.value !== 'original') {
+            el('#voice-info').textContent = 'Divya reads on this PC. Pronunciation hints and shorter pauses apply to the preview only. Your script stays unchanged.';
+        }
         el('#voice-excerpt').textContent = !valid ? 'Keep the words unchanged. Use story text to start again.'
             : !text ? (range.value === 'selection' ? 'Select lines in the voice script.' : 'Enter a story above to start.')
             : length > 2400 ? 'Choose a passage of up to 2,400 characters.'
@@ -139,6 +151,7 @@ export function mountNarration(form) {
         original = saved = selection = '';
         field.value = source();
         engine.value = 'offline';
+        pronunciation.value = 'mixed';
         range.value = 'short';
         el('details').open = false;
         changed();
@@ -190,7 +203,7 @@ export function mountNarration(form) {
         changed();
     };
     el('#reset-script').onclick = () => {field.value=source();selection='';changed();};
-    engine.onchange = range.onchange = changed;
+    engine.onchange = range.onchange = pronunciation.onchange = changed;
     consent.onchange = update;
     save.onclick = () => run('save',async signal => {
         const result = await persist(story,{script:field.value,digest},signal);
@@ -212,6 +225,7 @@ export function mountNarration(form) {
         const timer = setInterval(reportTime, 5000);
         signal.addEventListener('abort', () => clearInterval(timer), {once:true});
         const payload = {action:'generate',engine:engine.value,script:passage(),sendToFish:fish && consent.checked};
+        if (!fish) payload.pronunciation = pronunciation.value;
         consent.checked = false;
         let audio;
         try { audio = await request(payload,signal); }

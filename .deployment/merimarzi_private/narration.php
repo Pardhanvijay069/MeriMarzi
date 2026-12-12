@@ -14,7 +14,7 @@ function narrationEngines(): array {
     return ['offline'=>$ready, 'fish'=>$fish && !$expired, 'expired'=>$expired];
 }
 
-function narrationOffline(string $script): string {
+function narrationOffline(string $script, string $pronunciation): string {
     $lab = dirname(__DIR__) . '/.local/voice-lab';
     $python = "$lab/parler-venv/Scripts/python.exe";
     $command = [$python, '-B', __DIR__ . '/indic_preview.py', '--report'];
@@ -22,7 +22,7 @@ function narrationOffline(string $script): string {
     $process = proc_open($command, [['pipe','r'], ['pipe','w'], ['file','NUL','a']], $pipes, $lab, null,
         ['bypass_shell'=>true,'create_process_group'=>true,'create_new_console'=>false]);
     if (!is_resource($process)) respond(503,['error'=>'Indic Parler could not start.']);
-    fwrite($pipes[0],json_encode(['script'=>$script], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    fwrite($pipes[0],json_encode(['script'=>$script, 'pronunciation'=>$pronunciation], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
     fclose($pipes[0]);
     $stats = json_decode((string)fgets($pipes[1], 256), true);
     $wav = stream_get_contents($pipes[1]);
@@ -100,7 +100,9 @@ function narrationRequest(PDO $db, array $input): never {
     if ($engine==='fish' && ($input['sendToFish']??false)!==true) respond(400,['error'=>'Confirm sending this passage to Fish Audio.']);
     if (!$engines[$engine]) respond(503,['error'=>$engine==='fish' ? 'Fish free preview is unavailable. Check configuration and free access.' : 'Local Indic Parler is unavailable.']);
     set_time_limit(0);
-    $bytes = $engine==='offline' ? narrationOffline($script) : narrationFish($script);
+    $pronunciation = $input['pronunciation'] ?? 'original';
+    if (!in_array($pronunciation, ['original','mixed','phonetic'], true)) respond(422,['error'=>'Unknown pronunciation mode.']);
+    $bytes = $engine==='offline' ? narrationOffline($script, $pronunciation) : narrationFish($script);
     header('Content-Type: '.($engine==='offline' ? 'audio/wav' : 'audio/mpeg'));
     header('Content-Length: '.strlen($bytes));
     echo $bytes;
