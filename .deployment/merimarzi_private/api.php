@@ -144,6 +144,12 @@ try {
 
 
     if (in_array($method, ['POST', 'PUT', 'DELETE'], true)) safeWriteRequest($config);
+    if ($method === 'POST' && $path === '/api/narration' && $local) {
+        if (($_SERVER['HTTP_ORIGIN'] ?? '') !== rtrim($config['site_origin'], '/')) respond(403, ['error'=>'Local origin required.']);
+        if (!authorized($db)) respond(401, ['error'=>'Admin login required.']);
+        require_once __DIR__ . '/narration.php';
+        narrationRequest($db, fetchJson());
+    }
 
     if ($method === 'POST' && $path === '/api/auth/login') {
         $input = fetchJson();
