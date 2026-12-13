@@ -24,7 +24,7 @@ STYLES = {
 }
 CUE = re.compile(r'\[(' + '|'.join([*STYLES, 'long-break', 'break']) + r')\] ')
 
-def segments(script):
+def segments(script, limit=210):
     style, gap = 'relaxed', 0
     for i, part in enumerate(CUE.split(script)):
         if i % 2:
@@ -37,11 +37,11 @@ def segments(script):
             remaining = paragraph.strip()
             while remaining:
                 end = len(remaining)
-                if end > 210:
-                    cut = [m.end() for m in re.finditer(r'[.?!;]\s+', remaining[:210])]
-                    end = cut[-1] if cut else remaining.rfind(' ', 0, 210)
+                if end > limit:
+                    cut = [m.end() for m in re.finditer(r'[.?!;।]["”]?\s+', remaining[:limit])]
+                    end = cut[-1] if cut else remaining.rfind(' ', 0, limit)
                     if end <= 0:
-                        end = 210
+                        end = limit
                 piece = remaining[:end].strip()
                 if any(ch.isalnum() for ch in piece):
                     yield style, gap, piece
@@ -256,13 +256,17 @@ if __name__ == '__main__':
     else:
         data = json.load(sys.stdin.buffer)
         script = data['script']
-        mode = data.get('pronunciation')
+        mode = data.get('pronunciation', 'v2')
         enhance = mode in ('mixed', 'phonetic')
         if enhance:
             from hinglish import pronounce, finish
             script = pronounce(script, mode)
         with contextlib.redirect_stdout(sys.stderr):
-            result = preview(script)
+            if mode == 'v2':
+                from divya_v2 import render_v2
+                result = render_v2(script, segments, preview)
+            else:
+                result = preview(script)
         header, wav = result.split(b'\n', 1)
         if enhance:
             wav = finish(wav, preserve_breaks='[break]' in script or '[long-break]' in script)

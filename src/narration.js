@@ -84,11 +84,11 @@ export function mountNarration(form) {
     document.head.append(css);
     root.innerHTML = `
     <details>
-      <summary>AI narration <span id="voice-summary">Offline · Divya</span></summary>
+      <summary>AI narration <span id="voice-summary">Divya · V2</span></summary>
       <div class="voice-content">
         <div class="voice-options">
           <label>Voice engine<select id="voice-engine">
-            <option value="offline">Divya · Sample 1</option>
+            <option value="offline">Divya · Offline</option>
             <option value="fish">Fish Audio · S3 Pro Free</option>
           </select></label>
           <label>Passage<select id="voice-range">
@@ -97,8 +97,9 @@ export function mountNarration(form) {
             <option value="selection">Selected lines</option>
           </select></label>
         </div>
-        <label id="pronunciation-field">Pronunciation
+        <label id="pronunciation-field">Pronunciation &amp; delivery
           <select id="voice-pronunciation" aria-describedby="voice-info">
+            <option value="v2" selected>V2 · Natural Hinglish</option>
             <option value="mixed">Hinglish · Keep English words</option>
             <option value="phonetic">Hinglish · Hindi pronunciation</option>
             <option value="original">Original spelling and pauses</option>
@@ -170,7 +171,8 @@ export function mountNarration(form) {
         undo.hidden = !undoState;
         undo.disabled = !!job;
         const ready = capabilities?.[engine.value];
-        el('#voice-summary').textContent = fish ? 'Fish · Free test' : 'Divya · Sample 1';
+        el('#voice-summary').textContent = fish ? 'Fish · Free test' :
+            pronunciation.value === 'v2' ? 'Divya · V2' : 'Divya · Offline';
         el('#voice-info').textContent = !capabilities ? 'Checking the local service…' : fish
             ? capabilities.expired ? 'Free access needs to be rechecked. Fish is disabled.'
             : ready ? 'Private test only. Only the passage below goes to Fish when you confirm and generate.'
@@ -178,7 +180,9 @@ export function mountNarration(form) {
             : ready ? 'Divya reads on this PC. Try a sentence first. The local server stays busy while audio is generated.' : 'Indic Parler is unavailable. Check the local model and Python environment.';
         el('#fish-consent').hidden = !(fish && ready);
         el('#pronunciation-field').hidden = fish;
-        if (!fish && ready && pronunciation.value !== 'original') {
+        if (!fish && ready && pronunciation.value === 'v2') {
+            el('#voice-info').textContent = 'Divya reads on this PC with Hinglish pronunciation, conversational pauses and balanced volume. Your story stays unchanged.';
+        } else if (!fish && ready && pronunciation.value !== 'original') {
             el('#voice-info').textContent = 'Divya reads on this PC. Pronunciation hints and shorter pauses apply to the preview only. Your script stays unchanged.';
         }
         el('#voice-excerpt').textContent = !valid ? 'Keep the words unchanged. Use story text to start again.'
@@ -207,7 +211,7 @@ export function mountNarration(form) {
         undoState = null;
         field.value = source();
         engine.value = 'offline';
-        pronunciation.value = 'phonetic';
+        pronunciation.value = 'v2';
         range.value = 'short';
         el('details').open = false;
         changed();
@@ -252,7 +256,8 @@ export function mountNarration(form) {
     }
     function applySuggestions() {
         if (!body.value.trim() || words(field.value)!==source()) return;
-        const suggestions = suggestEmotions(source(), !!title.value.trim());
+        const suggestions = suggestEmotions(source(), !!title.value.trim(),
+            engine.value === 'offline' && pronunciation.value === 'v2');
         if (words(suggestions)!==source()) return;
         replaceScript(suggestions, 'auto');
         message.textContent = 'Cues suggested on this device. Review them before saving.';

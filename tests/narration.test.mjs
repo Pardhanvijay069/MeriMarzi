@@ -50,3 +50,13 @@ test('long previews respect Unicode boundaries and avoid partial directions', ()
     assert.equal(previewText(text), '🙂'.repeat(220));
     assert.equal(previewText('a'.repeat(215)+' [whispering] bolo'), 'a'.repeat(215));
 });
+
+test('V2 groups quick rhetorical replies while leaving expressive dialogue intact', () => {
+    const line='Kisi ko yeh rang pasand aaya? Note kar lo. Phir ek button mila? Box bana do.';
+    const v2=suggestEmotions(line,false,true);
+    assert.equal(words(v2),line);
+    assert.ok(v2.startsWith('[happy]'));
+    assert.ok(!v2.includes('[break]'));
+    assert.match(suggestEmotions('Chai piyoge? Haan, pakka!',false,true),/\[break\] \[confident\]/);
+    assert.match(suggestEmotions('Ek khayal… Phir yaad aaya.',false,true),/\[long-break\]/);
+});

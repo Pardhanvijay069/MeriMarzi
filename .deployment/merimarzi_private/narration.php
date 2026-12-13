@@ -100,8 +100,8 @@ function narrationRequest(PDO $db, array $input): never {
     if ($engine==='fish' && ($input['sendToFish']??false)!==true) respond(400,['error'=>'Confirm sending this passage to Fish Audio.']);
     if (!$engines[$engine]) respond(503,['error'=>$engine==='fish' ? 'Fish free preview is unavailable. Check configuration and free access.' : 'Local Indic Parler is unavailable.']);
     set_time_limit(0);
-    $pronunciation = $input['pronunciation'] ?? 'original';
-    if (!in_array($pronunciation, ['original','mixed','phonetic'], true)) respond(422,['error'=>'Unknown pronunciation mode.']);
+    $pronunciation = $input['pronunciation'] ?? 'v2';
+    if (!in_array($pronunciation, ['v2','original','mixed','phonetic'], true)) respond(422,['error'=>'Unknown pronunciation mode.']);
     $bytes = $engine==='offline' ? narrationOffline($script, $pronunciation) : narrationFish($script);
     header('Content-Type: '.($engine==='offline' ? 'audio/wav' : 'audio/mpeg'));
     header('Content-Length: '.strlen($bytes));

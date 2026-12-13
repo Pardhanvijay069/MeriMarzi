@@ -48,7 +48,7 @@ function units(text) {
     return pieces;
 }
 
-export function suggestEmotions(text, hasTitle=false) {
+export function suggestEmotions(text, hasTitle=false, conversational=false) {
     if (!text.trim()) return text;
     const parts = units(text);
     const bodyAt = hasTitle && text.includes('\n\n') ? text.indexOf('\n\n') + 2 : 0;
@@ -61,7 +61,26 @@ export function suggestEmotions(text, hasTitle=false) {
         const turn = /[?？]["”']?$/.test(previous) && !/[?？]/.test(line);
         const reflective = /(?:…|\.{3})["”']?$/.test(previous);
         const direct = /^["“]/.test(line);
-        const detected = toneFor(line, reply);
+        let detected = toneFor(line, reply);
+        if (conversational) {
+            // Read short rhetorical answers with the question, leaving a
+            // punctuation pause instead of restarting the speaker each time.
+            if (!paragraph && !direct && ((turn && previous.length<60) || (reply && previous.length < 24)) &&
+                line.length<=35 && (!detected || detected==='relaxed')) {
+                previous = line;
+                continue;
+            }
+            if (detected==='chuckling') detected='happy';
+            if (detected==='sarcastic' && line.endsWith('?')) detected='relaxed';
+            if (line.endsWith('?') && /\b(?:pasand aaya|mila|maza aaya)\b/i.test(line)) detected='happy';
+            if (line.endsWith('?') && /\b(?:samajh nahi|pata nahi)\b/i.test(line)) detected='relaxed';
+            if (/\b(?:uthao|aaj se|nayi shuruaat)\b/i.test(line) && !detected) detected='happy';
+            if (active==='happy' && !detected && /\b(?:ki jagah|iske bajay|instead)\b/i.test(line)) detected='relaxed';
+            if (turn && !detected && ['sarcastic','chuckling'].includes(toneFor(previous,false))) detected='happy';
+            if (/ hai, .+ nahin?\.$/i.test(line) && !detected) detected='curious';
+            if (/\b(?:pressure|aaram|fikr|take it easy)\b/i.test(line) && !detected) detected='soft tone';
+            if (/\b(?:zaroori|evidence|smile|hansi)\b/i.test(line) && !detected) detected='happy';
+        }
         const tone = detected || (paragraph || turn || !active || at-lastChange>170 ? 'relaxed' : active);
         const pause = !previous ? '' : reflective ? 'long-break'
             : paragraph || reply || turn || (direct && at-lastPause>55) || at-lastPause>200 ? 'break' : '';
