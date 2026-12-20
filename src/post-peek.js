@@ -59,14 +59,19 @@ export function attachPeek(card, post) {
 
     let suppressClickUntil = 0;
     let suppressPointerId = null;
-    card.addEventListener('pointerenter', event => {
+    card.addEventListener('pointerover', event => {
+        if (event.target.closest('.story-actions,.discussion,.card-preview')) {
+            if (activeCard===card) dismiss();
+            return;
+        }
+        if(activeCard===card)return;
         if (!preview.open && event.pointerType === 'mouse' && fineHover.matches) {
             show(card, post, event.clientX, event.clientY);
         }
     });
     card.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse' && activeCard === card) dismiss(); });
     card.addEventListener('pointerdown', event => {
-        if (preview.open || !event.isPrimary || (event.pointerType !== 'touch' && event.pointerType !== 'pen') || event.target.closest('a,button,input,textarea,select,summary')) return;
+        if (preview.open || !event.isPrimary || (event.pointerType !== 'touch' && event.pointerType !== 'pen') || event.target.closest('a,button,input,textarea,select,summary,.discussion')) return;
         dismiss();
         const current = {card,id:event.pointerId,x:event.clientX,y:event.clientY,previousSelect:card.style.userSelect,shown:false};
         current.finish = () => { if (current.shown) { suppressClickUntil = Date.now() + 500; suppressPointerId = current.id; } };

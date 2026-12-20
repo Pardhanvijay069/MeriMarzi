@@ -200,6 +200,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/src/editor.css">
 </head>
 
 <body>
@@ -207,16 +208,17 @@
         <div class="window">
             <div class="bar"><span>मेरी मर्ज़ी</span><span>POST EDITOR</span></div>
             <header>
-                <h1>Write a post</h1>
-                <p>Draft and manage stories for Meri Marzi.</p>
+                <h1>Write a story</h1>
+                <p>Apni kahaani, apne andaaz mein.</p>
             </header>
             <nav aria-label="Admin navigation"><a href="index.html">← Back to the blog</a></nav>
             <main class="editor">
                 <section id="login-panel"><h2 class="heading">Admin login</h2><form id="login-form" class="post-form"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button type="submit">Sign in</button></form><p id="login-status" class="status" role="status" aria-live="polite"></p></section>
                 <div id="editor-panel" hidden><button type="button" id="logout-button">Sign out</button><h2 class="heading" id="editor-heading">New story</h2>
-                <p class="note">Stories are securely stored in the MySQL database.</p>
+                <details id="review"><summary>Review comments</summary><p id="review-note" role="status"></p><ul id="pending"></ul></details>
                 <p class="status" id="admin-status" role="status" aria-live="polite"></p>
                 <button type="button" id="retry-posts" hidden>Retry loading stories</button>
+                <form id="upload-art"></form>
                 <form class="post-form" id="post-form">
                     <label>Title
                         <input name="title" maxlength="120" required>
@@ -235,8 +237,16 @@
                     <label>Full story
                         <textarea name="body" required></textarea>
                     </label>
-                    <label id="illustration-field" hidden>Illustration<select name="mediaId"><option value="">No illustration</option></select></label>
-                    <p class="note" id="illustration-note" hidden>Illustrations appear on the full story, with a small preview on hover or hold.</p>
+                    <label id="illustration-field">Illustration<select name="mediaId"><option value="">No illustration</option></select></label>
+                    <img id="art-preview" alt="" hidden>
+                    <details id="art-details"><summary>Upload illustration</summary>
+                        <label>JPG, PNG or WebP · up to 4 MB
+                            <input form="upload-art" id="art-file" type="file" name="image" accept="image/jpeg,image/png,image/webp" required>
+                        </label>
+                        <label>Image description<input form="upload-art" name="alt" maxlength="255" required></label>
+                        <label>Caption (optional)<input form="upload-art" name="caption" maxlength="500"></label>
+                        <button type="submit" form="upload-art" id="art-send">Upload and select</button>
+                    </details><div role="status" id="art-status"></div>
                     <div id="ai-narration" hidden></div>
                     <button type="submit" id="save-story" disabled>Publish story</button>
                     <button type="button" id="cancel-edit" hidden>Cancel edit</button>
@@ -253,9 +263,11 @@
     <script type="module">
         import { authStatus, login, logout, createPost, deletePost, makeText, readPosts, updatePost, readMedia } from './src/posts.js';
 
+        import {editorTools} from './src/editor-tools.js';
         const postForm = document.querySelector('#post-form');
+        const tools=editorTools(postForm,document.querySelector('#editor-panel'));
         let narration;
-        if (['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
+        {
             import('./src/narration.js').then(({ mountNarration }) => {
                 narration = mountNarration(postForm);
                 if (editing) narration.open(editing);
@@ -282,8 +294,7 @@
             narration?.reset();
             document.querySelector('#editor-heading').textContent = 'New story';
             cancelButton.hidden = true;
-            document.querySelector('#illustration-field').hidden = true;
-            document.querySelector('#illustration-note').hidden = true;
+            tools.reset();
             updateSaveButton();
         }
         cancelButton.addEventListener('click', () => {
@@ -316,16 +327,14 @@
 
         function fillEditor(post, media) {
             const picker = postForm.elements.mediaId;
-            picker.replaceChildren(new Option('No illustration', ''));
-            for (const item of media) picker.append(new Option(item.imageCaption || item.filename, item.id));
+            tools.reset();
+            tools.display(media,post.mediaId || '');
             editing = {id:post.id, version:Number(post.version)};
             for (const name of ['title','category','excerpt','body']) postForm.elements[name].value = post[name];
             picker.value = post.mediaId || '';
             narration?.open(editing);
             document.querySelector('#editor-heading').textContent = 'Edit story';
             saveButton.textContent = 'Save changes'; cancelButton.hidden = false;
-            document.querySelector('#illustration-field').hidden = false;
-            document.querySelector('#illustration-note').hidden = false;
             postForm.elements.title.focus(); postForm.scrollIntoView({block:'start'});
         }
 
@@ -333,7 +342,7 @@
         const loginPanel = document.querySelector('#login-panel');
         const loginStatus = document.querySelector('#login-status');
         const editorPanel = document.querySelector('#editor-panel');
-        function showEditor(yes) { loginPanel.hidden = yes; editorPanel.hidden = !yes; }
+        function showEditor(yes) { loginPanel.hidden = yes; editorPanel.hidden = !yes; if(yes) { tools.load(); import("./src/pc-voice.js").then(m=>m.acceptPreview()); } }
         document.querySelector('#login-form').addEventListener('submit', async event => {
             event.preventDefault();
             const form = event.currentTarget;
@@ -393,6 +402,12 @@
 
         postForm.addEventListener('submit', async (event) => {
             event.preventDefault();
+            if (tools.busy() || postForm.querySelector('#art-file').files.length) {
+                status.textContent='Upload and select your illustration first, or clear the file selection.';
+                document.querySelector('#art-details').open=true;
+                document.querySelector('#art-file').focus();
+                return;
+            }
             if (!storageReady || loadingEdit || saving || narration?.busy()) return;
 
             const values = new FormData(postForm);
@@ -400,7 +415,8 @@
                 title: String(values.get('title')).trim(),
                 category: String(values.get('category')),
                 excerpt: String(values.get('excerpt')).trim(),
-                body: String(values.get('body')).trim()
+                body: String(values.get('body')).trim(),
+                mediaId:postForm.elements.mediaId.value || null
             };
 
             if (!post.title || !post.excerpt || !post.body) {
@@ -448,7 +464,7 @@
                 return;
             }
             const button = event.target.closest('button[data-post-id]');
-            if (!button || !storageReady) return;
+            if (!button || !storageReady || !confirm('Archive this story and remove it from the public blog?')) return;
 
             try {
                 const result = await deletePost(button.dataset.postId);

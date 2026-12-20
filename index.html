@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description"
-        content="A personal weblog about the early web, pixel art, and the things we used to make online.">
+        content="Original Hinglish stories about love, everyday life and the old internet.">
     <title>Meri Marzi</title>
     <link rel="icon" type="image/png" href="src/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="src/favicon/favicon.svg" />
@@ -19,27 +19,29 @@
 <body>
     <div class="shell">
         <div class="window">
-            <div class="bar"><span>मेरी मर्ज़ी</span><span>NOVEMBER 2026</span></div>
+            <div class="bar"><span>मेरी मर्ज़ी</span><span id="issue"></span></div>
             <header class="hero">
-                <h1>Meri Marzi</h1>
-                <p class="mono">Internet, pixel art aur apni pasand ki baatein.</p>
+                <div class="masthead"><h1>Meri Marzi</h1>
+                <button class="mascot" type="button" aria-label="Say hello to Chintu, the little computer" title="Chintu"><canvas width="48" height="48"></canvas></button></div>
+                <p class="mono">Kuch kahaaniyan, thodi shararat, baaki meri marzi.</p>
             </header>
             <nav aria-label="Main navigation">
-                <a href="./">⌂ Home</a>
+                <a href="./" aria-current="page">Home</a>
                 <a href="#archive">Archive</a>
                 <a href="#about">About</a>
-                <a href="admin.html">Write</a>
+                <a class="icon write" href="admin.html">Write</a>
             </nav>
             <div class="grid">
                 <main>
-                    <h2 class="heading">Latest stories</h2>
+                    <div class="section-line"><h2 class="heading">Latest stories <span id="story-count"></span></h2>
+                    <label class="search"><input id="find" type="search" placeholder="Search" aria-label="Search stories"></label></div>
                     <p id="posts-status" role="status" aria-live="polite" hidden></p>
                     <div id="published-posts"></div>
                 </main>
                 <aside>
                     <section id="about">
-                        <h2 class="heading">About this blog</h2>
-                        <p>Notes on the old web, pixel art, and making things for the internet.</p>
+                        <img class="desk" src="/src/images/early-web.webp" width="1200" height="800" alt="Dhoop mein ek purana computer aur kitaabein"><h2 class="heading">Meri Marzi ke baare mein</h2>
+                        <p>Kabhi lift mein atki baat, kabhi chai ke saath purana internet. Yahaan har kahaani ko thodi jagah milti hai.</p>
                     </section>
                     <section id="archive">
                         <h2 class="heading">Post archive</h2>
@@ -51,6 +53,7 @@
         </div>
     </div>
 
+    <script type="module" src="src/mascot.js"></script>
     <script type="module" src="src/listing.js"></script>
 </body>
 

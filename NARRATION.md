@@ -1,4 +1,8 @@
-# Expressive narration for Fish Audio
+# Expressive narration
+
+The live author editor saves cues and pauses through sp_site_author_narration. To audition Divya V2 on the same PC, start start-ai-local.ps1, sign in to the local studio at http://localhost:8086/admin.html, then use Preview on this PC in the live editor. Approve the displayed passage in the studio window. Only the studio can generate the WAV. No public inference port, cloud key, or uploaded recording is required. The separate public Listen feature uses available device voices. The operator workflow below is optional.
+
+## Fish Audio operator workflow
 
 The public title, body, URL, paintings and local Listen button are unchanged. Each story has an optional private `tbposts.narrationtext` containing the original Roman Hinglish title and body with bracket cues. No public reader action calls Fish.
 

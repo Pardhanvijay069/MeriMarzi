@@ -78,6 +78,7 @@ async function request(data, signal) {
 
 export function mountNarration(form) {
     const root = form.querySelector('#ai-narration');
+    const pcStudio = location.origin==='https://merimarzii.vercel.app' ? import('./pc-voice.js') : null;
     const css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = new URL('./narration.css', import.meta.url).href;
@@ -170,7 +171,8 @@ export function mountNarration(form) {
         auto.disabled = !!job || !valid || !body.value.trim();
         undo.hidden = !undoState;
         undo.disabled = !!job;
-        const ready = capabilities?.[engine.value];
+        const pc = capabilities?.editorOnly && location.origin==='https://merimarzii.vercel.app';
+        const ready = (pc && !fish) || capabilities?.[engine.value];
         el('#voice-summary').textContent = fish ? 'Fish · Free test' :
             pronunciation.value === 'v2' ? 'Divya · V2' : 'Divya · Offline';
         el('#voice-info').textContent = !capabilities ? 'Checking the local service…' : fish
@@ -185,6 +187,10 @@ export function mountNarration(form) {
         } else if (!fish && ready && pronunciation.value !== 'original') {
             el('#voice-info').textContent = 'Divya reads on this PC. Pronunciation hints and shorter pauses apply to the preview only. Your script stays unchanged.';
         }
+        if(capabilities?.editorOnly){
+            engine.closest('label').hidden=true;
+            el('#voice-info').textContent=pc?'Start the local studio on this PC and sign in at localhost:8086 before generating. Voice cues save online. Audio stays on this PC.':'You can edit and save voice cues here. Use the local studio to generate audio.';
+        }
         el('#voice-excerpt').textContent = !valid ? 'Keep the words unchanged. Use story text to start again.'
             : !text ? (range.value === 'selection' ? 'Select lines in the voice script.' : 'Enter a story above to start.')
             : length > 2400 ? 'Choose a passage of up to 2,400 characters.'
@@ -192,6 +198,7 @@ export function mountNarration(form) {
             : range.value === 'full' ? 'Title and full story · ' + length + ' characters' : text;
         generate.disabled = !!job || !valid || !ready || (fish && !consent.checked) || !words(text).trim() || length>2400 || tooMany;
         generate.textContent = job?.kind === 'generate' ? 'Generating…' : range.value === 'full' ? 'Generate story' : 'Generate preview';
+        if(pc && !job)generate.textContent='Preview on this PC';
         save.hidden = !story;
         save.disabled = !!job || !digest || source() !== original || !valid || saved === field.value;
         for (const control of root.querySelectorAll('select, textarea, input, #add-cue, #reset-script')) control.disabled = !!job;
@@ -331,7 +338,7 @@ export function mountNarration(form) {
         if (!fish) payload.pronunciation = pronunciation.value;
         consent.checked = false;
         let audio;
-        try { audio = await request(payload,signal); }
+        try { audio = capabilities?.editorOnly ? await (await pcStudio).previewOnPC(payload,signal) : await request(payload,signal); }
         finally { clearInterval(timer); }
         if (signal.aborted) return;
         url = URL.createObjectURL(audio.blob);

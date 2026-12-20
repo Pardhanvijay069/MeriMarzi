@@ -1,9 +1,9 @@
-async function request(path, options) {
+export async function request(path, options) {
     const response = await fetch(path, {
         ...options,
         headers: {
             ...(options && options.headers),
-            ...(options && options.body ? { 'Content-Type': 'application/json' } : {}),
+            ...(options && options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
             ...(options && options.method && options.method !== 'GET' ? { 'X-Merimarzi-Action': '1' } : {})
         }
     });

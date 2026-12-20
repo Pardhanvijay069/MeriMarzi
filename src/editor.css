@@ -1,0 +1,28 @@
+body {background-color:#f8f1df;color:#30251c}
+.editor {max-width:800px;padding:clamp(16px,4vw,36px);margin-top:20px;background:#fffaf0;box-shadow:4px 5px #c8b99b66}
+header h1 {font-size:clamp(47px,7vw,76px);letter-spacing:-.065em}
+dialog {width:min(94vw,480px);border:1px solid #8c6042;background:#fffaf0;color:#38291e} dialog blockquote {margin:18px 0;white-space:pre-wrap;max-height:45vh;overflow:auto} dialog::backdrop {background:#31241699}
+#editor-heading {font: bold 28px Georgia,serif;text-transform:none;letter-spacing:-.04em}
+#logout-button {float:right;background:none;color:#812821;border-color:#baa583}
+#review,#art-details {padding:12px 0;border-block:1px solid #c3b18e;margin:8px 0}
+#review {clear:both;margin:20px 0 24px}
+#art-details {margin:0}
+#art-details label {margin:14px 0}
+#art-details summary,#review summary {cursor:pointer;font:700 14px/1.5 'Courier New',monospace;color:#862f20}
+#art-preview {max-width:100%;max-height:230px;border:1px solid #77644e}
+#art-status:empty,.status:empty {display:none}
+#art-status,#review-note {font:15px/1.4 Georgia,serif;color:#305143}
+#pending {padding:0;list-style:none;overflow-wrap:anywhere}
+#pending li {padding:16px 0;border-top:1px dashed #af987f}
+#pending button+button {background:none;color:#812821;margin-left:10px}
+.post-form, .post-form label, .post-form input,.post-form select, .post-form textarea, .post-form details {min-width:0;max-width:100%}
+.post-form input,.post-form select,.post-form textarea {line-height:1.55;border-color:#b3a487}
+.post-form textarea[name=body] {min-height:255px;line-height:1.7}
+.post-form input[name=title] {font-size:23px;font-weight:bold}
+button {min-height:42px}
+button:not(:disabled):hover {filter:brightness(.88)}
+button:disabled {cursor:default;opacity:.6}
+#managed-posts {padding:0;list-style:none}
+#managed-posts li {display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-top:1px solid #cfbd9b;padding:10px 0;overflow-wrap:anywhere}
+#managed-posts button {margin:0;padding:8px}
+@media(max-width:540px){#managed-posts li{grid-template-columns:1fr 1fr}#managed-posts button:first-of-type{grid-column:1}}

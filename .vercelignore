@@ -1,5 +1,6 @@
 # Vercel serves frontend files only; PHP and setup code stay on cPanel.
 .deployment/
+dist/
 api/
 post.php
 post.html
