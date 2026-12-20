@@ -7,6 +7,7 @@ const archive = document.querySelector('#published-archive');
 const status = document.querySelector('#posts-status');
 try {
     const posts = await readPostSummaries();
+    const fallbackLinks = [...archive.querySelectorAll('[data-static-story]')];
     for (const post of posts) {
         const card = document.createElement('article');
         card.id = `post-${post.id}`;
@@ -29,6 +30,7 @@ try {
         item.append(archiveLink);
         archive.append(item);
     }
+    if (posts.length) fallbackLinks.forEach(link => link.remove());
     const count=document.querySelector('#story-count');
     count.textContent=posts.length;
     document.querySelector('#find').oninput=event=>{
