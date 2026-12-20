@@ -40,7 +40,7 @@ for name in ('index.html', 'admin.html'):
 shutil.copytree(root / 'src', front / 'src', dirs_exist_ok=True)
 shutil.copytree(root / 'src/images', service / 'public_html/src/images', dirs_exist_ok=True)
 shutil.copy2(root / 'post.php', service / 'public_html/post.php')
-for name in ('api.php', 'db.php', 'posts.php', 'slug.php'):
+for name in ('api.php', 'db.php', 'posts.php', 'slug.php','community.php','narration.php'):
     shutil.copy2(root / '.deployment/merimarzi_private' / name, private / name)
 
 (private / 'config.php').write_text('''<?php
@@ -124,7 +124,8 @@ grants = {
     args.web_user: ['sp_mm_connection_init','sp_categories_list','sp_auth_resolve_session',
         'sp_auth_revoke_session','sp_posts_submit_for_review','sp_posts_review_first_publication',
         'sp_posts_get_mine','sp_posts_archive_own','sp_site_media_list','sp_site_posts_update_published',
-        'sp_site_posts_read_v2','sp_site_posts_by_slug','sp_site_posts_create_draft'],
+        'sp_site_posts_read_v2','sp_site_posts_by_slug','sp_site_posts_create_draft',
+        'sp_site_author_narration','sp_site_rate','sp_site_totals','sp_site_heart','sp_site_queue','sp_site_illustration','sp_site_draft_art','sp_comments_list_public','sp_comments_submit','sp_comments_moderate'],
     args.auth_user: ['sp_mm_connection_init','sp_auth_lookup_email','sp_auth_issue_session',
         'sp_auth_record_login_attempt','sp_site_login_locked'],
 }

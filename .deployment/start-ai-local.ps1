@@ -26,7 +26,7 @@ try {
         $env:FISH_API_KEY = ([pscredential]::new('fish', $key)).GetNetworkCredential().Password
     }
     $env:MERIMARZI_CONFIG = Join-Path $root 'merimarzi_private\tools\preview-config.php'
-    $server = Start-Process -FilePath $php -ArgumentList '-S','localhost:8086','-t','public_html','merimarzi_private/router.php' -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $root '.local\ai-local-errors.log')
+    $server = Start-Process -FilePath $php -ArgumentList '-d','extension=gd','-S','localhost:8086','-t','public_html','merimarzi_private/router.php' -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $root '.local\ai-local-errors.log')
     $server.Id | Set-Content (Join-Path $root '.local\ai-server.pid')
 } finally {
     $env:MM_PREVIEW_KEY = $oldPreviewKey

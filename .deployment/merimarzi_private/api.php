@@ -144,11 +144,13 @@ try {
 
 
     if (in_array($method, ['POST', 'PUT', 'DELETE'], true)) safeWriteRequest($config);
-    if ($method === 'POST' && $path === '/api/narration' && $local) {
-        if (($_SERVER['HTTP_ORIGIN'] ?? '') !== rtrim($config['site_origin'], '/')) respond(403, ['error'=>'Local origin required.']);
+    require_once __DIR__ . '/community.php';
+    community($db, $config, $method, $path);
+    if ($method === 'POST' && $path === '/api/narration') {
+        if (($_SERVER['HTTP_ORIGIN'] ?? '') !== rtrim($config['site_origin'], '/')) respond(403, ['error'=>'Site origin required.']);
         if (!authorized($db)) respond(401, ['error'=>'Admin login required.']);
         require_once __DIR__ . '/narration.php';
-        narrationRequest($db, fetchJson());
+        narrationRequest($db, fetchJson(), $local);
     }
 
     if ($method === 'POST' && $path === '/api/auth/login') {
@@ -187,7 +189,11 @@ try {
     }
     if ($method === 'POST' && $path === '/api/posts') {
         if (!authorized($db)) respond(401, ['error' => 'Admin login required.']);
-        [$title, $category, $excerpt, $body] = ensureValidPost(fetchJson());
+        $input = fetchJson();
+        [$title, $category, $excerpt, $body] = ensureValidPost($input);
+        $art = $input['mediaId'] ?? null;
+        if ($art !== null && (!is_string($art) || !in_array($art, array_column(mm_call($db, 'sp_site_media_list',
+            [hashSession($_COOKIE['mm_session'])], [PDO::PARAM_LOB]), 'id'),true))) respond(400,['error'=>'Unknown illustration.']);
         $categoryId = null;
         foreach (mm_call($db, 'sp_categories_list') as $item) {
             if (strtoupper($item['name']) === $category) $categoryId = (int) $item['id'];
@@ -205,10 +211,11 @@ try {
                 if (!str_contains($e->errorInfo[2] ?? '', 'Slug already reserved') || $attempt === 2) throw $e;
             }
         }
+        if ($art !== null) mm_call($db,'sp_site_draft_art',[$tokenHash,$draft['postid'],$art],[PDO::PARAM_LOB]);
         $revision = mm_call_one($db, 'sp_posts_submit_for_review', [$tokenHash, $draft['postid'], $draft['version']], [0 => PDO::PARAM_LOB, 1 => PDO::PARAM_INT, 2 => PDO::PARAM_INT]);
         mm_call($db, 'sp_posts_review_first_publication', [$tokenHash, $revision['revisionid'], 'approve', 'Published through the admin editor.'], [0 => PDO::PARAM_LOB, 1 => PDO::PARAM_INT]);
         $result = ['posts' => mm_read_posts($db)];
-        if ($local) $result['createdId'] = (string) $draft['postid'];
+        $result['createdId'] = (string) $draft['postid'];
         respond(201, $result);
     }
     if ($method === 'PUT' && preg_match('#^/api/posts/([0-9]{1,20})$#D', $path, $matches)) {

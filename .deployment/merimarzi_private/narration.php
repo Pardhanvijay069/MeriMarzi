@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Loaded only after the local, same-origin and admin checks in api.php.
+// Production only permits authenticated cue editing. Generation is loopback-only.
 function narrationEngines(): array {
     $lab = dirname(__DIR__) . '/.local/voice-lab';
     $ready = is_file("$lab/parler-venv/Scripts/python.exe") && function_exists('proc_open')
@@ -63,9 +63,10 @@ function narrationFish(string $script): string {
     return $data;
 }
 
-function narrationRequest(PDO $db, array $input): never {
+function narrationRequest(PDO $db, array $input, bool $local = false): never {
     $action = $input['action'] ?? '';
-    $engines = narrationEngines();
+    if (!$local && !in_array($action,['status','read','save'],true)) respond(403,['error'=>'Use the local voice studio for audio generation.']);
+    $engines = $local ? narrationEngines() : ['offline'=>false,'fish'=>false,'editorOnly'=>true];
     if ($action === 'status') respond(200, $engines);
     $script = $input['script'] ?? null;
     if (in_array($action,['read','save'],true)) {

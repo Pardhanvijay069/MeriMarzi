@@ -17,6 +17,16 @@ CREATE PROCEDURE `sp_site_posts_update_published`(IN `p_tokenhash` binary(32), I
 CREATE PROCEDURE `sp_site_posts_read_v2`(IN `p_postid` bigint(20) unsigned) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_site_posts_read_v2`(`p_postid`);
 CREATE PROCEDURE `sp_site_posts_by_slug`(IN `p_slug` varchar(191)) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_site_posts_by_slug`(`p_slug`);
 CREATE PROCEDURE `sp_site_posts_create_draft`(IN `p_tokenhash` binary(32), IN `p_title` varchar(255), IN `p_slug` varchar(191), IN `p_content` longtext, IN `p_excerpt` text, IN `p_categoryid` bigint(20) unsigned) SQL SECURITY DEFINER CALL `{{CORE}}`.`sp_site_posts_create_draft`(`p_tokenhash`, `p_title`, `p_slug`, `p_content`, `p_excerpt`, `p_categoryid`);
+CREATE PROCEDURE `sp_site_author_narration`(  IN p_token BINARY(32), IN p_id BIGINT UNSIGNED, IN p_version INT UNSIGNED,  IN p_expected CHAR(64), IN p_script LONGTEXT ) SQL SECURITY DEFINER CALL `{{CORE}}`.sp_site_author_narration(p_token,p_id,p_version,p_expected,p_script);
+CREATE PROCEDURE `sp_site_rate`(IN k BINARY(32), IN ttl INT UNSIGNED) SQL SECURITY DEFINER CALL `{{CORE}}`.sp_site_rate(k,ttl);
+CREATE PROCEDURE `sp_site_totals`(IN v BINARY(32), IN target BIGINT UNSIGNED) SQL SECURITY DEFINER CALL `{{CORE}}`.sp_site_totals(v,target);
+CREATE PROCEDURE `sp_site_heart`(IN v BINARY(32), IN target BIGINT UNSIGNED, IN onoff TINYINT) SQL SECURITY DEFINER CALL `{{CORE}}`.sp_site_heart(v,target,onoff);
+CREATE PROCEDURE `sp_site_queue`(IN t BINARY(32)) SQL SECURITY DEFINER CALL `{{CORE}}`.sp_site_queue(t);
+CREATE PROCEDURE `sp_site_illustration`(IN t BINARY(32), IN fname VARCHAR(255), IN stored VARCHAR(80), IN bytesize INT UNSIGNED, IN w INT, IN h INT, IN digest BINARY(32), IN alt VARCHAR(255), IN cap VARCHAR(500)) SQL SECURITY DEFINER CALL `{{CORE}}`.sp_site_illustration(t,fname,stored,bytesize,w,h,digest,alt,cap);
+CREATE PROCEDURE `sp_site_draft_art`(IN t BINARY(32), IN target BIGINT UNSIGNED, IN art BIGINT UNSIGNED) SQL SECURITY DEFINER CALL `{{CORE}}`.sp_site_draft_art(t,target,art);
+CREATE PROCEDURE `sp_comments_list_public`(IN pid BIGINT UNSIGNED,IN lim INT,IN offst INT) SQL SECURITY DEFINER CALL `{{CORE}}`.sp_comments_list_public(pid,lim,offst);
+CREATE PROCEDURE `sp_comments_submit`(IN t BINARY(32), IN pid BIGINT UNSIGNED, IN parentid BIGINT UNSIGNED, IN guest VARCHAR(100), IN email VARCHAR(254), IN body TEXT) SQL SECURITY DEFINER CALL `{{CORE}}`.sp_comments_submit(t,pid,parentid,guest,email,body);
+CREATE PROCEDURE `sp_comments_moderate`(IN t BINARY(32), IN cid BIGINT UNSIGNED, IN s VARCHAR(25), IN reason TEXT) SQL SECURITY DEFINER CALL `{{CORE}}`.sp_comments_moderate(t,cid,s,reason);
 ALTER DATABASE `{{AUTH}}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `{{AUTH}}`;
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;

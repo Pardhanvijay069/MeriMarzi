@@ -52,6 +52,14 @@ Deploy only the generated frontend directory, or use the root `vercel.json` with
 
 External rewrites forward `/api/*`, `/post/<slug>`, and legacy `/post.html` requests to the isolated cPanel path. Public URLs keep the Vercel hostname. Query strings remain available for legacy links. The PHP adapter strips only its fixed hosting prefix and preserves the encoded slug and query. Cookies use the public origin through the proxy; authentication responses remain private and uncached.
 
+## Story community upgrade
+
+Use the [Genius Host client area](https://portal.geniushost.net/clientarea.php) for the correct hosting service. Back up the posts table and the isolated PHP files before migration. Confirm that the three existing comments routines exist, the guest comments setting is enabled and PHP GD supports WebP. In the **core** schema add narrationtext using the single ADD COLUMN IF NOT EXISTS statement from narration.sql if needed, then install the missing routines from 11_admin_narration.sql and 12_community.sql exactly once. Do not run the sample import. The original 13 web gateways now have 10 additional entries, including the three existing comments routines. Keep all 5 auth gateways unchanged. In phpMyAdmin select the **web gateway** explicitly before importing only its missing wrapper definitions. Verify stable routine owners after a new login, then confirm calls as the web principal.
+
+For an existing private installation deploy community.php and narration.php first, then the isolated story template and api.php. Keep the original credentials and configuration. The PHP worker must be able to create its private illustrations directory. Reader likes use a random first-party browser cookie. Guest email is for moderation and abuse control. Comments stay pending until approved.
+
+For a private test, clone the local schema into disposable schemas with their own gateways, point a local test server on localhost port 8097 at that copy and run `node tests/community.mjs <local-test-credentials-file>`. This writes synthetic data. Never target a shared database. Check all read-only paths and the signed-in editor in production. Build the static Git release with `node build.mjs` on Node 22 or newer. Only dist is public.
+
 ## Release checks
 
 Before production publication, verify schema/routine compatibility, both database principals and their grants, the isolated API, and the PHP version/extensions (PHP 8.2+, PDO MySQL). Then test through Vercel: posts, missing/real story paths, legacy redirects, authentication status and cookie handling, origin rejection, login rate limits behind the proxy, and image/static asset delivery. Verify the existing cPanel homepage still returns the same content. Do not copy local admin accounts or sample stories into production without an intentional content/account setup step.

@@ -35,7 +35,7 @@ if (is_file($backend)) {
                 if (isset($origin['scheme'], $origin['host']) && in_array($origin['scheme'], ['http', 'https'], true)) {
                     $base = $origin['scheme'] . '://' . $origin['host'] . (isset($origin['port']) ? ':' . $origin['port'] : '');
                     $canonical = $base . $canonicalPath;
-                    if (preg_match('~^/src/images/[^/].*$~D', $post['image'] ?? '')) {
+                    if (preg_match('~^/(?:src/images/[^/].*|api/art/[a-f0-9]{32}\.webp)$~D', $post['image'] ?? '')) {
                         $socialImage = $base . $post['image'];
                     }
                 }
@@ -97,7 +97,7 @@ if ($painting && preg_match('~^/src/images/posts/[a-z0-9-]+\.webp$~D', $painting
     <nav aria-label="Main navigation"><a href="/">← All stories</a><a href="/#archive">Archive</a><a href="/admin.html">Write</a></nav>
     <main class="story-wrap">
 <?php if ($post): ?>
-        <article id="story">
+        <article id="story" data-id="<?= story_html((string)$post['id']) ?>">
             <small><?= story_html($post['date'] . ' / ' . $post['category']) ?></small>
             <h1><?= story_html($heading) ?></h1>
             <p class="story-intro"><?= story_html($description) ?></p>
