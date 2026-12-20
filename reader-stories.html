@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Reader Stories | Meri Marzii</title>
+    <meta name="description" content="Read stories published by the Meri Marzii community. Sign in with Google to publish your own.">
+    <link rel="stylesheet" href="/src/site.css">
+    <link rel="stylesheet" href="/src/reader-stories.css">
+</head>
+<body>
+<div class="shell"><div class="window">
+    <nav aria-label="Main navigation"><a href="/">Home</a><a href="/reader-stories.html" aria-current="page">Reader Stories</a></nav>
+    <main class="reader-main">
+        <section id="single" hidden>
+            <article><h1 id="story-title"></h1><p id="story-meta" class="mono"></p><div id="story-body"></div></article>
+            <button id="hide-story" type="button" hidden>Hide story (admin)</button>
+        </section>
+        <section id="browse">
+            <h1>Reader Stories</h1>
+            <div class="reader-actions"><button type="button" id="show-signin" hidden>Publish a story</button><button type="button" id="sign-out" hidden>Sign out</button></div>
+            <div id="google-button"></div>
+            <form id="writer" class="reader-form" hidden>
+                <h2>Publish your story</h2>
+                <label>Title<input name="title" required maxlength="120"></label>
+                <label>Public pen name<input name="byline" required maxlength="80"></label>
+                <label>Short description<textarea name="excerpt" required maxlength="350" rows="2"></textarea></label>
+                <label>Story<textarea name="body" required maxlength="24000" rows="10"></textarea></label>
+                <label class="reader-consent"><input type="checkbox" name="consent" required> I have permission to share this story and understand it will be public immediately.</label>
+                <button type="submit">Publish now</button>
+            </form>
+            <div id="reader-feed"></div>
+            <button id="more-stories" type="button" hidden>More stories</button>
+        </section>
+        <p id="reader-status" role="status" aria-live="polite"></p>
+    </main>
+</div></div>
+<script type="module" src="/src/reader-stories.js"></script>
+</body>
+</html>

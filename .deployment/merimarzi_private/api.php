@@ -144,6 +144,10 @@ try {
 
 
     if (in_array($method, ['POST', 'PUT', 'DELETE'], true)) safeWriteRequest($config);
+    if (str_starts_with($path, '/api/reader-publishing/')) {
+        require_once __DIR__ . '/reader-publishing.php';
+        mmReaderPublishing($db, $config, $method, $path);
+    }
     require_once __DIR__ . '/community.php';
     community($db, $config, $method, $path);
     if ($method === 'POST' && $path === '/api/narration') {

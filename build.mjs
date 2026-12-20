@@ -1,7 +1,7 @@
 // Vercel Git builds only publish these static assets. PHP stays in cPanel.
 import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-const files = ['index.html', 'admin.html', 'google09056e54e101d09f.html', 'robots.txt', 'sitemap.xml'];
+const files = ['index.html', 'reader-stories.html', 'admin.html', 'google09056e54e101d09f.html', 'robots.txt', 'sitemap.xml'];
 for (const entry of readdirSync('src',{recursive:true,withFileTypes:true})) {
     if (!entry.isFile()) continue;
     const file=join(entry.parentPath,entry.name);

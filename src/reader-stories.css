@@ -1,0 +1,12 @@
+.reader-main{max-width:760px;margin:auto;padding:clamp(16px,4vw,40px)}
+.reader-main [hidden]{display:none!important}
+.reader-form{border:1px solid currentColor;padding:16px;margin:16px 0}
+.reader-form label:not(.reader-consent){display:grid;gap:5px;margin:12px 0}
+.reader-form input:not([type=checkbox]),.reader-form textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px}
+.reader-consent{display:block;margin:10px 0}
+.reader-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.reader-main button{min-height:42px;padding:0 12px;cursor:pointer}
+#reader-feed article{padding:14px 0;border-bottom:1px solid currentColor}
+#reader-feed h2{margin-bottom:4px}
+#story-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;margin:20px 0}
+#google-button{margin-block:12px}

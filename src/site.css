@@ -323,3 +323,5 @@ article h2 {line-height:1.1;margin:10px 0 12px;font-size:clamp(29px,3.5vw,44px)}
  .bar {font-size:11px}
 }
 @media(prefers-reduced-motion:no-preference){.mascot:active{transform:scale(1.06,.94)}.read-more{transition:gap .18s}}
+
+#reader-story-link[hidden]{display:none!important}
