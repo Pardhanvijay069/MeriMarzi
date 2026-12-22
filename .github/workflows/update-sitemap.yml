@@ -1,0 +1,58 @@
+name: Update sitemap
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate sitemap.xml from stories API
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, sys
+          req = urllib.request.Request(
+              "https://merimarzii.vercel.app/api/posts?view=summary",
+              headers={"User-Agent": "Mozilla/5.0 (compatible; MeriMarziiSitemapBot/1.0)"},
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  data = json.load(r)
+          except Exception as e:
+              print("API fetch failed, keeping existing sitemap:", e)
+              sys.exit(0)
+          posts = data if isinstance(data, list) else data.get("posts", [])
+          slugs = []
+          for p in posts:
+              if isinstance(p, dict) and p.get("slug"):
+                  slugs.append(p["slug"])
+          if not slugs:
+              print("No slugs found, keeping existing sitemap")
+              sys.exit(0)
+          urls = ["https://merimarzii.vercel.app/"] + [
+              f"https://merimarzii.vercel.app/post/{s}" for s in slugs
+          ]
+          lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+                   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+          lines += [f"  <url><loc>{u}</loc></url>" for u in urls]
+          lines.append("</urlset>")
+          open("sitemap.xml", "w").write("\n".join(lines) + "\n")
+          print(f"Wrote sitemap with {len(urls)} URLs")
+          PY
+      - name: Commit if changed
+        run: |
+          if git diff --quiet sitemap.xml; then
+            echo "Sitemap unchanged"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add sitemap.xml
+            git commit -m "Auto-update sitemap.xml from stories API"
+            git push
+          fi
